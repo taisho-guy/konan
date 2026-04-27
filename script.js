@@ -856,27 +856,36 @@ function initFab() {
     const fab = document.querySelector('.fab');
     if (!fab) return;
 
-    // センチネル要素を使わず、rootMarginでスクロール量を検知する、より堅牢な方法に修正。
-    // これにより、親要素のCSS（positionやmargin）に依存しない正確な検知が可能になる。
-    const heroSection = document.querySelector('.hero-section');
-    if (!heroSection) {
-        // ホーム以外のページではFABを非表示状態にリセット
-        fab.classList.remove('visible');
-        // 監視対象がない場合は何もしない（例：ホーム以外のページ）
-        return;
+    // 全ページ共通のアンカーを監視
+    const topAnchor = document.getElementById('top-anchor');
+    if (!topAnchor) return;
+
+    // クリックイベントの登録（一度だけ）
+    if (!fab.dataset.listenerAttached) {
+        fab.addEventListener('click', () => {
+            const container = document.querySelector('.main-content');
+            // PC/Desktop (main-contentがスクロール) vs Mobile (windowがスクロール)
+            if (window.innerWidth > 840) {
+                container.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        });
+        fab.dataset.listenerAttached = 'true';
     }
 
+    // IntersectionObserverの設定（Desktop/Mobile両対応）
     const observerOptions = {
-        rootMargin: '-300px 0px 0px 0px', // ビューポートの上端を300px引き下げた仮想領域を作る
+        root: window.innerWidth > 840 ? document.querySelector('.main-content') : null,
+        rootMargin: '0px',
         threshold: 0
     };
 
     fabObserver = new IntersectionObserver(entries => {
-        // isIntersectingがfalse = heroSectionが仮想領域から外れた = 300px以上スクロールされた
         fab.classList.toggle('visible', !entries[0].isIntersecting);
     }, observerOptions);
 
-    fabObserver.observe(heroSection);
+    fabObserver.observe(topAnchor);
 }
 
 function updateActiveNav(activeHash) {

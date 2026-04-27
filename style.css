@@ -231,6 +231,33 @@ body {
     transform: translateY(16px);
 }
 
+/* Floating Action Button (Global) */
+.fab {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 1100;
+    opacity: 0;
+    transform: scale(0);
+    transition: opacity 0.25s var(--md-sys-motion-standard), transform 0.25s var(--md-sys-motion-standard), background-color 0.2s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.fab.visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
 /* --- HOME VIEW (App Info Style) --- */
 .home-container {
     display: flex;

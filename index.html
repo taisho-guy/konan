@@ -46,9 +46,9 @@
       "sameAs": [
         "https://www.instagram.com/konan.seitokai",
         "https://www.instagram.com/konan_seitokai78",
-        "https://www.instagram.com/konan.k_dousoukai"
-        "https://www.facebook.com/profile.php?id=112819958755398"
-        "http://www.edu.pref.kagoshima.jp/sh/konan/"
+        "https://www.instagram.com/konan.k_dousoukai",
+        "https://www.facebook.com/profile.php?id=112819958755398",
+        "http://www.edu.pref.kagoshima.jp/sh/konan/",
         "https://edunet002.synapse-blog.jp/konan/"
       ]
     }
@@ -107,6 +107,9 @@
         <!-- Main Content Area -->
         <main class="main-content">
             
+            <!-- スクロール監視用のアンカー -->
+            <div id="top-anchor"></div>
+
             <!-- 1. HOME VIEW (アプリバージョン情報風デザイン) -->
             <div id="home-view" class="home-container">
                 
@@ -164,16 +167,16 @@
             </div>
         </main>
 
+        <!-- Floating Action Button (Global) -->
+        <button class="fab" id="global-fab" aria-label="トップに戻る">
+            <span class="material-symbols-outlined">arrow_upward</span>
+        </button>
+
         <!-- Bottom App Bar (Mobile Only) -->
         <footer class="bottom-app-bar mobile-only">
             <button class="icon-button" id="menu-btn">
                 <span class="material-symbols-outlined">menu</span>
             </button>
-            <div class="actions-container">
-                <button class="fab" onclick="document.querySelector('.main-content').scrollTo({top: 0, behavior: 'smooth'})" aria-label="トップに戻る">
-                    <span class="material-symbols-outlined">arrow_upward</span>
-                </button>
-            </div>
             <button class="icon-button" onclick="location.hash='#news'">
                 <span class="material-symbols-outlined">notifications</span>
             </button>
