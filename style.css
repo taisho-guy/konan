@@ -166,17 +166,17 @@ body {
 .nav-drawer {
     width: 280px;
     background-color: var(--md-sys-color-surface-container);
-    height: calc(100vh - 24px); /* 上下に12pxずつの余白 */
+    height: calc(100vh - 24px);
     position: fixed;
     top: 12px;
     left: 12px;
     z-index: 1000;
     transition: transform var(--transition-duration) var(--md-sys-motion-standard);
     border: none;
-    border-radius: var(--shape-extra-large); /* モダンな角丸 */
+    border-radius: var(--shape-extra-large);
     padding: 12px;
     box-sizing: border-box;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); /* 浮遊感を出すための影 */
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
 
@@ -202,21 +202,22 @@ body {
 /* スライディング・インジケーター */
 .nav-indicator {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: 0; /* JSでoffsetTopが設定されるため、初期値は0でOK */
+    left: 0; /* nav-itemのpadding-leftと合わせるため0に */
+    right: 0; /* nav-itemのpadding-rightと合わせるため0に */
     background-color: var(--md-sys-color-primary-container);
     border-radius: 28px;
     transition: transform 0.4s var(--md-sys-motion-easing-emphasized), opacity 0.2s;
     z-index: 1;
     pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); /* アクティブ項目に影を追加 */
 }
 
 /* Navigation Items (修正：背景色をインジケーターに任せる) */
 .nav-item {
     display: flex;
     align-items: center;
-    padding: 0 24px;
+    padding: 0 24px; /* アイコンとテキストの左右パディング */
     height: 56px;
     border-radius: 28px; /* Stadium shape */
     position: relative;
@@ -225,10 +226,6 @@ body {
     color: var(--md-sys-color-on-surface-variant);
     font-weight: 500;
     transition: background-color 0.2s, color 0.2s;
-}
-
-.nav-item:hover {
-    background-color: var(--md-sys-color-hover-state);
 }
 
 .nav-item:hover {
@@ -741,26 +738,20 @@ body.theme-transitioning {
         padding-bottom: 100px;
     }
 
-    /* モバイルドロワーもフローティングスタイルを維持 */
+    /* モバイルドロワーも完全なフローティングスタイルに統一 */
     .nav-drawer {
         top: 12px;
         left: 12px;
         height: calc(100vh - 24px);
         border-radius: var(--shape-extra-large);
-        transform: translateX(calc(-100% - 24px)); /* 余白分を含めて画面外へ */
-        width: 280px;
+        transform: translateX(calc(-100% - 24px)); /* 影や余白を含めて完全に隠す */
+        width: calc(100% - 24px); /* モバイルでは画面幅に合わせつつ余白を確保 */
+        max-width: 320px;
+        box-shadow: 8px 0 32px rgba(0,0,0,0.2);
     }
 
     body {
         overflow: auto; /* モバイルではbodyスクロール */
-    }
-
-    /* Modal Navigation Drawer (Mobile) */
-    .nav-drawer {
-        box-shadow: 4px 0 24px rgba(0,0,0,0.15);
-    }
-    .nav-drawer.open {
-        transform: translateX(0);
     }
 
     /* Mobile nav item animation */

@@ -901,8 +901,11 @@ function updateActiveNav(activeHash) {
     // インジケーターの位置を更新
     if (activeItem && indicator) {
         indicator.style.opacity = '1';
-        indicator.style.transform = `translateY(${activeItem.offsetTop}px)`;
-        indicator.style.height = `${activeItem.offsetHeight}px`;
+        // item.offsetTop は親要素のパディング込の相対位置なのでそのまま利用可能
+        const top = activeItem.offsetTop; // nav-itemの親要素に対する相対位置
+        const height = activeItem.offsetHeight;
+        indicator.style.transform = `translateY(${top}px)`;
+        indicator.style.height = `${height}px`;
     } else if (indicator) {
         indicator.style.opacity = '0';
     }
