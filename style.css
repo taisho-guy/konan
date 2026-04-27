@@ -203,8 +203,8 @@ body {
 .nav-indicator {
     position: absolute;
     top: 0; /* JSでoffsetTopが設定されるため、初期値は0でOK */
-    left: 0; /* nav-itemのpadding-leftと合わせるため0に */
-    right: 0; /* nav-itemのpadding-rightと合わせるため0に */
+    left: 12px; /* 親(drawer-content)のpaddingに合わせて収める */
+    right: 12px; /* 親(drawer-content)のpaddingに合わせて収める */
     background-color: var(--md-sys-color-primary-container);
     border-radius: 28px;
     transition: transform 0.4s var(--md-sys-motion-easing-emphasized), opacity 0.2s;
