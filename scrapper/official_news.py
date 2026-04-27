@@ -1,11 +1,7 @@
 from .base_handler import BaseHandler
-from playwright.sync_api import sync_playwright
 from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 import os
-import sys
-import requests
-from email.utils import parsedate_to_datetime
 
 class OfficialScraper(BaseHandler):
     def __init__(self):
@@ -37,21 +33,9 @@ class OfficialScraper(BaseHandler):
     def process_article(self, item):
         """requestsを使用して記事詳細を取得・保存する（直列実行）"""
         try:
-            # HEADリクエストで更新確認
-            filename = f"{self.clean_filename(item['title'])}.md"
-            filepath = os.path.join(self.save_dir, filename)
-            
-            if os.path.exists(filepath):
-                try:
-                    res = self.session.head(item['url'], timeout=5)
-                    remote_lm = res.headers.get('Last-Modified')
-                    if remote_lm:
-                        remote_ts = parsedate_to_datetime(remote_lm).timestamp()
-                        local_ts = os.path.getmtime(filepath)
-                        if remote_ts <= local_ts:
-                            return
-                except:
-                    pass
+            # 重複・更新チェック (BaseHandlerの共通メソッドを活用)
+            if not self.should_fetch(item['url'], self.save_dir, item['title']):
+                return
 
             # requests Sessionを使用
             res = self.session.get(item['url'], timeout=15)
@@ -72,25 +56,26 @@ class OfficialScraper(BaseHandler):
         self.log(f"🚀 [News] Checking: {self.index_url}")
         links = []
         try:
-            with sync_playwright() as p:
-                browser = p.firefox.launch(headless=True)
-                page = browser.new_page()
-                page.goto(self.index_url, wait_until="networkidle")
+            res = self.session.get(self.index_url, timeout=15)
+            res.raise_for_status()
+            soup = BeautifulSoup(res.content, 'html.parser')
 
-                articles = page.query_selector_all(".contentGpArticleDocs .docs ul li")
-                for a in articles:
-                    link_el = a.query_selector("a")
-                    date_el = a.query_selector(".publish_date")
-                    if link_el and date_el:
-                        # 記事のURL自体をまず補完
-                        full_url = urljoin(self.index_url, link_el.get_attribute("href"))
-                        links.append({
-                            "url": full_url,
-                            "title": link_el.inner_text().strip(),
-                            "date": date_el.inner_text().strip()
-                        })
-                        
-                browser.close()
+            # 記事一覧の抽出 (CMSの標準的なセレクタ、および提供されたHTMLの構造に対応)
+            articles = soup.select(".contentGpArticleDocs .docs ul li")
+            if not articles:
+                # フォールバック: 提供されたHTML（トップページ等）の構造
+                articles = soup.select("#recentDocsTab .content ul.tab1 li")
+
+            for a in articles:
+                link_el = a.find("a")
+                date_el = a.select_one(".publish_date")
+                if link_el and date_el:
+                    full_url = urljoin(self.index_url, link_el.get('href'))
+                    links.append({
+                        "url": full_url,
+                        "title": link_el.get_text(strip=True),
+                        "date": date_el.get_text(strip=True)
+                    })
 
             # 直列処理で安定性を確保
             for item in links:
