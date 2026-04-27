@@ -248,33 +248,6 @@ body {
     transform: translateY(16px);
 }
 
-/* Floating Action Button (Global) */
-.fab {
-    position: fixed;
-    bottom: 24px;
-    right: 24px;
-    background: var(--md-sys-color-primary-container);
-    color: var(--md-sys-color-on-primary-container);
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    border: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 1100;
-    opacity: 0;
-    transform: scale(0);
-    transition: opacity 0.25s var(--md-sys-motion-standard), transform 0.25s var(--md-sys-motion-standard), background-color 0.2s;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-}
-
-.fab.visible {
-    opacity: 1;
-    transform: scale(1);
-}
-
 /* --- HOME VIEW (App Info Style) --- */
 .home-container {
     display: flex;
@@ -794,7 +767,7 @@ body.theme-transitioning {
     }
 
     #snackbar-container {
-        bottom: 100px; /* FABの上 */
+        bottom: 100px;
     }
 
     .bottom-app-bar .actions-container {
@@ -805,27 +778,6 @@ body.theme-transitioning {
         background: none; border: none; cursor: pointer; padding: 12px;
         color: var(--md-sys-color-on-surface);
         border-radius: 50%;
-    }
-
-    /* Floating Action Button (FAB) */
-    .fab {
-        position: fixed; /* リップルの position:relative 上書きを明示的に打ち消す */
-        bottom: calc(var(--bottom-bar-height) + 16px); /* BottomAppBarの真上に配置 */
-        right: 24px;
-        background: var(--md-sys-color-primary-container);
-        color: var(--md-sys-color-on-primary-container);
-        width: 56px; height: 56px; border-radius: 16px;
-        border: none; display: flex; align-items: center; justify-content: center;
-        cursor: pointer;
-        z-index: 1100;
-        opacity: 0;
-        transform: scale(0);
-        transition: opacity 0.25s var(--md-sys-motion-standard), transform 0.25s var(--md-sys-motion-standard);
-    }
-
-    .fab.visible {
-        opacity: 1;
-        transform: scale(1);
     }
 
     /* 予測型戻るジェスチャーの視覚的ヒント（擬似的） */
@@ -1304,12 +1256,7 @@ details.accordion-item.closing .accordion-content-inner {
     position: relative;
     overflow: hidden; /* リップルのはみ出し防止 */
 }
-/* .fab は position:fixed のため relative グループから分離し overflow:hidden のみ付与 */
-.fab {
-    overflow: hidden;
-}
-
-.info-card::after, .nav-item::after, .fab::after, .icon-button::after, .back-btn::after, .accordion-summary::after {
+.info-card::after, .nav-item::after, .icon-button::after, .back-btn::after, .accordion-summary::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -1318,7 +1265,6 @@ details.accordion-item.closing .accordion-content-inner {
     transition: opacity 0.2s linear;
     pointer-events: none;
 }
-
-.info-card:active::after, .nav-item:active::after, .fab:active::after, .icon-button:active::after, .back-btn:active::after, .accordion-summary:active::after {
+.info-card:active::after, .nav-item:active::after, .icon-button:active::after, .back-btn:active::after, .accordion-summary:active::after {
     opacity: 0.12; /* Pressed state opacity */
 }

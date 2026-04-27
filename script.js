@@ -124,7 +124,6 @@ function setupImageFallback(container) {
 
 // ディレクトリデータのキャッシュ
 let directoriesData = null;
-let fabObserver = null; // FABのIntersectionObserverインスタンスを保持
 let isSearchIndexLoaded = false;
 
 // 検索インデックスの非同期ロード
@@ -576,12 +575,6 @@ function enableImageLightbox(container) {
     });
 }
 async function loadContent() {
-    // --- FAB Observerのクリーンアップ ---
-    // ページ遷移時に、前のページのObserverが残らないように必ず切断する
-    if (fabObserver) {
-        fabObserver.disconnect();
-        fabObserver = null;
-    }
     // ページ遷移時に animationObserver をリセット（root を再評価するため）
     if (animationObserver) {
         animationObserver.disconnect();
@@ -594,6 +587,12 @@ async function loadContent() {
         if (window.innerWidth <= 840) closeDrawer();
 
         const hash = window.location.hash || '#home';
+        
+        // コンテンツが切り替わる前にスクロール位置をリセット
+        UI.mainContent.scrollTo(0, 0);
+        if (window.innerWidth <= 840) {
+            window.scrollTo({ top: 0, behavior: 'instant' }); // モバイルではwindowを瞬時にトップへ
+        }
 
         if (hash === '#home' || hash === '') {
             UI.homeView.style.display = 'flex';
@@ -609,6 +608,13 @@ async function loadContent() {
             const pageTitleBase = sectionTitles[baseHash] || 'ページ';
 
             updateActiveNav('#' + baseHash);
+
+            // コンテンツ読み込み前にスケルトンUIを表示
+            if (!subPath) {
+                UI.contentContainer.innerHTML = `<div class="content-wrapper"><h1 class="section-title">${pageTitleBase}</h1><div class="list-controls">${getSkeletonUI('list-controls')}</div><div id="accordion-list-container" class="accordion-list">${getSkeletonUI('accordion-list')}</div></div>`;
+            } else {
+                UI.contentContainer.innerHTML = `<div class="detail-header"><button class="back-btn" onclick="handleBackAction()"><span class="material-symbols-outlined">arrow_back</span></button><h2 class="detail-title skeleton skeleton-title" style="width: 60%; margin: 0;"></h2></div><div class="detail-body">${getSkeletonUI('detail')}</div>`;
+            }
 
             try {
                 const directories = await fetchDirectories();
@@ -866,47 +872,10 @@ async function loadContent() {
                 document.title = `エラー | 鹿児島県立甲南高等学校`;
             }
         }
-        UI.mainContent.scrollTo(0, 0);
+        // スクロール位置は既にリセット済み
         UI.mainContent.classList.remove('loading');
         orchestrateElements(UI.mainContent);
-        initFab();
     }, 250); // Match CSS transition duration
-}
-
-function initFab() {
-    const fab = document.querySelector('.fab');
-    if (!fab) return;
-
-    // 全ページ共通のアンカーを監視
-    const topAnchor = document.getElementById('top-anchor');
-    if (!topAnchor) return;
-
-    // クリックイベントの登録（一度だけ）
-    if (!fab.dataset.listenerAttached) {
-        fab.addEventListener('click', () => {
-            const container = document.querySelector('.main-content');
-            // PC/Desktop (main-contentがスクロール) vs Mobile (windowがスクロール)
-            if (window.innerWidth > 840) {
-                container.scrollTo({ top: 0, behavior: 'smooth' });
-            } else {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        });
-        fab.dataset.listenerAttached = 'true';
-    }
-
-    // IntersectionObserverの設定（Desktop/Mobile両対応）
-    const observerOptions = {
-        root: window.innerWidth > 840 ? document.querySelector('.main-content') : null,
-        rootMargin: '0px',
-        threshold: 0
-    };
-
-    fabObserver = new IntersectionObserver(entries => {
-        fab.classList.toggle('visible', !entries[0].isIntersecting);
-    }, observerOptions);
-
-    fabObserver.observe(topAnchor);
 }
 
 function updateActiveNav(activeHash) {
@@ -937,7 +906,6 @@ window.addEventListener('DOMContentLoaded', () => {
     initTheme();
     loadContent();
     initThemeButtons(); // これを必ず呼ぶ
-    // initFab(); // loadContent内で呼ばれるため、ここからは削除
 
     // FOUC防止：初期化が完了したので、トランジションを有効にするクラスを削除
     // requestAnimationFrameを使い、最初の描画後にクラスを削除することで、テーマ適用時の不要なアニメーションを防ぐ
