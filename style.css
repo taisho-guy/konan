@@ -809,12 +809,15 @@ body.theme-transitioning {
 
     /* Floating Action Button (FAB) */
     .fab {
+        position: fixed; /* リップルの position:relative 上書きを明示的に打ち消す */
+        bottom: calc(var(--bottom-bar-height) + 16px); /* BottomAppBarの真上に配置 */
+        right: 24px;
         background: var(--md-sys-color-primary-container);
         color: var(--md-sys-color-on-primary-container);
         width: 56px; height: 56px; border-radius: 16px;
         border: none; display: flex; align-items: center; justify-content: center;
         cursor: pointer;
-        /* Animation properties */
+        z-index: 1100;
         opacity: 0;
         transform: scale(0);
         transition: opacity 0.25s var(--md-sys-motion-standard), transform 0.25s var(--md-sys-motion-standard);
@@ -1297,9 +1300,13 @@ details.accordion-item.closing .accordion-content-inner {
 
 /* 2. Ripple Effect (Interactive Feedback) */
 /* カード、ボタン、リストアイテムに適用 */
-.info-card, .nav-item, .fab, .icon-button, .back-btn, .accordion-summary {
+.info-card, .nav-item, .icon-button, .back-btn, .accordion-summary {
     position: relative;
     overflow: hidden; /* リップルのはみ出し防止 */
+}
+/* .fab は position:fixed のため relative グループから分離し overflow:hidden のみ付与 */
+.fab {
+    overflow: hidden;
 }
 
 .info-card::after, .nav-item::after, .fab::after, .icon-button::after, .back-btn::after, .accordion-summary::after {

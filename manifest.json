@@ -2,7 +2,7 @@
   "name": "鹿児島県立甲南高等学校",
   "short_name": "甲南高校",
   "description": "各所に散乱している甲南の最新情報を1ヶ所に集約した真のポータルサイト",
-  "start_url": "./index.html",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#FEF7FF",
   "theme_color": "#300045",
@@ -26,6 +26,12 @@
       "sizes": "1200x630",
       "type": "image/jpeg",
       "form_factor": "wide"
+    },
+    {
+      "src": "images/ogp_mobile.jpg",
+      "sizes": "750x1334",
+      "type": "image/jpeg",
+      "form_factor": "narrow"
     }
   ]
 }

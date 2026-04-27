@@ -1,18 +1,23 @@
-const CACHE_NAME = 'konan-cache-v18'; // Cache version updated to force refresh
+const CACHE_NAME = 'konan-cache-v20'; // Cache version updated to force refresh
 const ASSETS = [
     './',
     './index.html',
     './style.css',
     './script.js',
-    './list.json',
     './logo.svg',
     './badge.svg',
-    './name.svg'
+    './name.svg',
+    './favicon.svg',
+    './manifest.json'
 ];
 
 self.addEventListener('install', (e) => {
-    e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)));
-    self.skipWaiting();
+    e.waitUntil(
+        Promise.all([
+            caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)),
+            self.skipWaiting() // キャッシュ完了後に即時 activate（waitUntil 内で保証）
+        ])
+    );
 });
 
 self.addEventListener('activate', (e) => {
@@ -32,7 +37,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
     // 動的コンテンツ（API、Markdown、画像）には「Network falling back to cache」戦略を適用
     // 画像拡張子を追加し、記事内の画像もキャッシュされるように修正
-    if (e.request.url.includes('.json') || e.request.url.includes('contents/') || /\.(png|jpg|jpeg|gif|webp|svg)$/i.test(e.request.url)) {
+    const _reqPath = new URL(e.request.url).pathname;
+    if (_reqPath.endsWith('.json') || e.request.url.includes('contents/') || /\.(png|jpg|jpeg|gif|webp|svg)$/i.test(_reqPath)) {
         e.respondWith(
             caches.open(CACHE_NAME).then(cache => {
                 return fetch(e.request).then(networkResponse => {

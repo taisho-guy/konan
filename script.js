@@ -241,7 +241,7 @@ UI.contentContainer.addEventListener('toggle', async (e) => {
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const mdText = await res.text();
                 // XSS脆弱性対策：markedで生成したHTMLをDOMPurifyでサニタイズ
-                const rawHTML = await marked.parse(mdText);
+                const rawHTML = marked.parse(mdText);
                 const sanitizedHTML = DOMPurify.sanitize(rawHTML);
                 contentDiv.innerHTML = sanitizedHTML.replace(/<table>/g, '<div class="table-wrapper"><table>').replace(/<\/table>/g, '</table></div>');
                 enableTableSorting(contentDiv);
@@ -292,8 +292,8 @@ function orchestrateElements(container) {
           }
         });
       }, {
-        root: null,
-        rootMargin: '0px 0px -50px 0px', // 画面下部から50px入ったら発火
+        root: window.innerWidth > 840 ? document.querySelector('.main-content') : null,
+        rootMargin: '0px 0px -50px 0px',
         threshold: 0.1
       });
   }
@@ -340,7 +340,7 @@ async function lazyLoadAccordionContent(contentDiv) {
             const res = await fetch(url);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const mdText = await res.text();
-            const rawHTML = await marked.parse(mdText);
+            const rawHTML = marked.parse(mdText);
             const sanitizedHTML = DOMPurify.sanitize(rawHTML);
             contentDiv.innerHTML = sanitizedHTML.replace(/<table>/g, '<div class="table-wrapper"><table>').replace(/<\/table>/g, '</table></div>');
             enableTableSorting(contentDiv);
@@ -555,13 +555,22 @@ function enableImageLightbox(container) {
             overlay.className = 'md3-lightbox-overlay';
             overlay.innerHTML = `<img src="${img.src}" class="md3-lightbox-content">`;
             document.body.appendChild(overlay);
-            document.body.style.overflow = 'hidden'; // 背面スクロール禁止
+            document.body.style.overflow = 'hidden';
 
+            let closed = false; // ダブルクリック二重呼び出し防止
             const close = () => {
+                if (closed) return;
+                closed = true;
                 overlay.classList.remove('active');
-                overlay.addEventListener('transitionend', () => { document.body.removeChild(overlay); document.body.style.overflow = ''; }, { once: true });
+                overlay.addEventListener('transitionend', () => {
+                    if (document.body.contains(overlay)) document.body.removeChild(overlay);
+                    document.body.style.overflow = '';
+                    document.removeEventListener('keydown', onKeyDown);
+                }, { once: true });
             };
+            const onKeyDown = (e) => { if (e.key === 'Escape') close(); }; // Escape で閉じる
             overlay.addEventListener('click', close);
+            document.addEventListener('keydown', onKeyDown);
             setTimeout(() => overlay.classList.add('active'), 10);
         });
     });
@@ -572,6 +581,11 @@ async function loadContent() {
     if (fabObserver) {
         fabObserver.disconnect();
         fabObserver = null;
+    }
+    // ページ遷移時に animationObserver をリセット（root を再評価するため）
+    if (animationObserver) {
+        animationObserver.disconnect();
+        animationObserver = null;
     }
 
     UI.mainContent.classList.add('loading');
@@ -650,10 +664,12 @@ async function loadContent() {
                     // --- インクリメンタル・レンダリング（無限スクロール）の状態管理 ---
                     let currentFilteredItems = [];
                     let currentRenderCount = 0;
-                    const BATCH_SIZE = 20; // 一度に描画する件数
+                    let sentinelObserver = null; // Observer増殖リーク防止
+                    const BATCH_SIZE = 20;
 
                     const renderBatch = (container, isReset = false) => {
                         if (isReset) {
+                            if (sentinelObserver) { sentinelObserver.disconnect(); sentinelObserver = null; }
                             container.innerHTML = '';
                             currentRenderCount = 0;
                         }
@@ -737,12 +753,12 @@ async function loadContent() {
                             sentinel.style.height = '20px';
                             sentinel.style.width = '100%';
                             
-                            const observer = new IntersectionObserver(entries => {
+                            sentinelObserver = new IntersectionObserver(entries => {
                                 if (entries[0].isIntersecting && currentRenderCount < currentFilteredItems.length) {
                                     renderBatch(container, false);
                                 }
-                            }, { rootMargin: '200px' }); // 早めに読み込む
-                            observer.observe(sentinel);
+                            }, { rootMargin: '200px' });
+                            sentinelObserver.observe(sentinel);
                             container.appendChild(sentinel);
                         } else {
                             container.appendChild(sentinel); // 末尾に移動
@@ -817,14 +833,15 @@ async function loadContent() {
                             const pageTitle = headingMatch ? headingMatch.match(/^#\s+(.+)/)[1] : item.name;
                             // 説明文抽出（最初の空でない、見出しでない行）
                             const descLine = lines.find(l => l.trim().length > 0 && !l.startsWith('#')) || '';
-                            const pageDesc = descLine.replace(/[\[\]#*`]/g, '').slice(0, 120) + '...';
+                            const _rawDesc = descLine.replace(/[\[\]#*`]/g, '');
+                            const pageDesc = _rawDesc.length > 120 ? _rawDesc.slice(0, 120) + '...' : _rawDesc;
 
                             document.title = `${pageTitle} | 鹿児島県立甲南高等学校`;
                             const metaDesc = document.querySelector('meta[name="description"]');
                             if (metaDesc) metaDesc.setAttribute('content', pageDesc);
 
                             // XSS脆弱性対策：markedで生成したHTMLをDOMPurifyでサニタイズ
-                            const rawHTML = await marked.parse(mdText);
+                            const rawHTML = marked.parse(mdText);
                             const sanitizedHTML = DOMPurify.sanitize(rawHTML);
                             bodyDiv.innerHTML = sanitizedHTML.replace(/<table>/g, '<div class="table-wrapper"><table>').replace(/<\/table>/g, '</table></div>');
                             enableTableSorting(bodyDiv);
@@ -841,8 +858,6 @@ async function loadContent() {
                         }
                     }
                     loadDetailContent();
-
-                    document.title = `${item.name} - ${pageTitleBase} | 鹿児島県立甲南高等学校`;
                 }
 
             } catch (err) {
@@ -943,7 +958,16 @@ window.addEventListener('hashchange', (e) => {
 });
 
 // ナビゲーションの「戻る」ボタンもブラウザ履歴を正しく利用するように修正
-const handleBackAction = () => window.history.back();
+const handleBackAction = () => {
+    const hash = window.location.hash || '#home';
+    const baseHash = hash.slice(1).split('/')[0];
+    // 同一オリジン内の履歴がある場合のみ back()、なければセクション一覧へ
+    if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin) {
+        window.history.back();
+    } else {
+        location.hash = '#' + (sectionMap[baseHash] !== undefined ? baseHash : 'home');
+    }
+};
 
 /**
  * 3. Service Workerの登録

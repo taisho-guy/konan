@@ -11,9 +11,16 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#300045">
 
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="鹿児島県立甲南高等学校 | 公式ポータルサイト">
+    <meta name="twitter:description" content="鹿児島県立甲南高等学校の公式ポータルサイト。「剛・明・直」の精神のもと、次代のリーダーを育成します。">
+    <meta name="twitter:image" content="https://konan.taisho-guy.org/images/ogp.jpg">
+
     <!-- SEO: Open Graph Protocol -->
-    <meta property="og:title" content="鹿児島県立甲南高等学校 | 真のポータルサイト">
+    <meta property="og:title" content="鹿児島県立甲南高等学校 | 公式ポータルサイト">
     <meta property="og:type" content="website">
+    <meta property="og:locale" content="ja_JP">
     <meta property="og:url" content="https://konan.taisho-guy.org/">
     <meta property="og:image" content="https://konan.taisho-guy.org/images/ogp.jpg">
     <meta property="og:description" content="各所に散乱している甲南の最新情報を1ヶ所に集約した真のポータルサイト">
@@ -29,9 +36,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" crossorigin="anonymous" />
 
     <!-- marked.js（Markdownパーサー） -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" crossorigin="anonymous" integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+"></script>
     <!-- DOMPurify（XSS対策サニタイザー）: marked.jsの出力を無害化するために必須 -->
-    <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js" crossorigin="anonymous" integrity="sha384-ikETfzsmSTEkyr7smbhW6mdO8o44Zro09Sk1uC9pbG6ZTJA0wK6v37pwx8h+3VRC"></script>
 
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
 
@@ -130,7 +137,7 @@
                 <!-- Hero Section: ロゴと筆文字 -->
                 <section class="hero-section">
                     <div class="hero-logo-group">
-                        <h1 class="hero-name icon-mask">鹿児島県立甲南高等学校</h1>
+                        <h1 class="hero-name icon-mask" role="img" aria-label="鹿児島県立甲南高等学校"><span aria-hidden="true">鹿児島県立甲南高等学校</span></h1>
                     </div>
                 </section>
 
