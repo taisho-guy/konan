@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鹿児島県立甲南高等学校 | Konan High School</title>
+    <meta name="description" content="鹿児島県立甲南高等学校の公式ウェブサイト。進路実績、行事予定、探究活動、ブログなど最新情報を発信しています。「剛・明・直」の精神のもと、次代のリーダーを育成します。">
+
+    <!-- SEO: Open Graph Protocol -->
+    <meta property="og:title" content="鹿児島県立甲南高等学校">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://konan.taisho-guy.org/">
+    <meta property="og:image" content="https://konan.taisho-guy.org/images/ogp.jpg">
+    <meta property="og:description" content="各所に散乱している甲南の最新情報を1ヶ所に集約した真のポータルサイト">
+
+    <!-- Material Symbols & Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" crossorigin="anonymous">
+    
+    <!-- Material Symbols Outlinedフォント（アイコン表示用） -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" crossorigin="anonymous" />
+
+    <!-- marked.js（Markdownパーサー） -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" crossorigin="anonymous"></script>
+    <!-- DOMPurify（XSS対策サニタイザー）: marked.jsの出力を無害化するために必須 -->
+    <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js" crossorigin="anonymous"></script>
+
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- SEO: JSON-LD Structured Data (学校情報を検索エンジンに直接伝える最強の手段) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "HighSchool",
+      "name": "鹿児島県立甲南高等学校",
+      "url": "https://konan.taisho-guy.org/",
+      "logo": "https://konan.taisho-guy.org/logo.svg",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "鹿児島市",
+        "addressRegion": "鹿児島県",
+        "addressCountry": "JP"
+      },
+      "sameAs": [
+        "https://www.instagram.com/konan.seitokai",
+        "https://www.instagram.com/konan_seitokai78",
+        "https://www.instagram.com/konan.k_dousoukai"
+        "https://www.facebook.com/profile.php?id=112819958755398"
+        "http://www.edu.pref.kagoshima.jp/sh/konan/"
+        "https://edunet002.synapse-blog.jp/konan/"
+      ]
+    }
+    </script>
+</head>
+<body class="no-transition">
+    <div class="app-layout">
+        <!-- Navigation Drawer (PC: Permanent / Mobile: Modal) -->
+        <nav id="nav-drawer" class="nav-drawer">
+            <div class="drawer-header">
+                <!-- SVG is now controlled by CSS mask -->
+                <div class="icon-mask drawer-logo-mark" role="img" aria-label="甲南高等学校 ロゴ"></div>
+            </div>
+            <div class="drawer-content">
+                <a href="#home" class="nav-item">
+                    <span class="material-symbols-outlined">home</span>
+                    <span class="label">ホーム</span>
+                </a>
+                <a href="#news" class="nav-item">
+                    <span class="material-symbols-outlined">notifications</span>
+                    <span class="label">新着情報</span>
+                </a>
+                <a href="#blog" class="nav-item">
+                    <span class="material-symbols-outlined">article</span>
+                    <span class="label">ブログ</span>
+                </a>
+                <a href="#about" class="nav-item">
+                    <span class="material-symbols-outlined">school</span>
+                    <span class="label">学校紹介</span>
+                </a>
+                <a href="#inquiry" class="nav-item">
+                    <span class="material-symbols-outlined">science</span>
+                    <span class="label">探究活動</span>
+                </a>
+                <a href="#ForOthers" class="nav-item">
+                    <span class="material-symbols-outlined">more_horiz</span>
+                    <span class="label">その他</span>
+                </a>
+                <div class="nav-item theme-toggle-btn" role="button" tabindex="0" aria-label="ダークモードに切り替える"
+                     data-light-aria-label="ダークモードに切り替える"
+                     data-dark-aria-label="ライトモードに切り替える"
+                     data-light-icon="dark_mode"
+                     data-dark-icon="light_mode"
+                     data-light-label="ダークモード"
+                     data-dark-label="ライトモード"
+                >
+                    <span class="material-symbols-outlined theme-icon"></span>
+                    <span class="nav-label theme-label"></span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Scrim (Mobile Overlay) -->
+        <div id="scrim" class="scrim"></div>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- 1. HOME VIEW (アプリバージョン情報風デザイン) -->
+            <div id="home-view" class="home-container">
+                
+                <!-- Hero Section: ロゴと筆文字 -->
+                <section class="hero-section">
+                    <div class="hero-logo-group">
+                        <div class="hero-name icon-mask"></div>
+                    </div>
+                </section>
+
+                <!-- Cards Grid: 詳細へのリンク -->
+                <div class="cards-grid">
+                    <a href="#news" class="info-card">
+                        <span class="material-symbols-outlined card-icon">notifications</span>
+                        <h3>新着情報</h3>
+                        <p>最新の学校運営情報をお届けします</p>
+                    </a>
+                    <a href="#blog" class="info-card">
+                        <span class="material-symbols-outlined card-icon">article</span>
+                        <h3>公式ブログ</h3>
+                        <p>生徒の活動や学校の日常を発信</p>
+                    </a>
+                    <a href="#about" class="info-card">
+                        <span class="material-symbols-outlined card-icon">school</span>
+                        <h3>学校紹介</h3>
+                        <p>教育目標や沿革、施設案内</p>
+                    </a>
+                    <a href="#inquiry" class="info-card">
+                        <span class="material-symbols-outlined card-icon">science</span>
+                        <h3>探究活動</h3>
+                        <p>SSH、課題研究の取り組み</p>
+                    </a>
+                    <a href="#ForOthers" class="info-card">
+                        <span class="material-symbols-outlined card-icon">more_horiz</span>
+                        <h3>その他</h3>
+                        <p>サイトについて・Q&A</p>
+                    </a>
+                    <div class="info-card theme-toggle-btn" role="button" tabindex="0" aria-label="ダークモードに切り替える"
+                         data-light-aria-label="ダークモードに切り替える"
+                         data-dark-aria-label="ライトモードに切り替える"
+                         data-light-icon="dark_mode"
+                         data-dark-icon="light_mode"
+                         data-light-label="ダークモード"
+                         data-dark-label="ライトモード">
+                        <span class="material-symbols-outlined card-icon theme-icon">dark_mode</span>
+                        <h3 class="theme-label">ダークモード</h3>
+                        <p>外観の配色を切り替えます</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. MARKDOWN VIEW (その他のページ用) -->
+            <div id="content-container" class="markdown-body" style="display: none;">
+                <div class="spinner"></div>
+            </div>
+        </main>
+
+        <!-- Bottom App Bar (Mobile Only) -->
+        <footer class="bottom-app-bar mobile-only">
+            <button class="icon-button" id="menu-btn">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+            <div class="actions-container">
+                <button class="fab" onclick="document.querySelector('.main-content').scrollTo({top: 0, behavior: 'smooth'})" aria-label="トップに戻る">
+                    <span class="material-symbols-outlined">arrow_upward</span>
+                </button>
+            </div>
+            <button class="icon-button" onclick="location.hash='#news'">
+                <span class="material-symbols-outlined">notifications</span>
+            </button>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
