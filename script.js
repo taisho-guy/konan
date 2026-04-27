@@ -880,15 +880,32 @@ async function loadContent() {
 
 function updateActiveNav(activeHash) {
     const navItems = document.querySelectorAll('.nav-item');
+    const indicator = document.getElementById('nav-indicator');
+    let activeItem = null;
+
     navItems.forEach(item => {
         const isActive = item.getAttribute('href') === activeHash;
         item.classList.toggle('active', isActive);
+        
+        if (isActive) {
+            activeItem = item;
+        }
+
         // アイコンのFill/Outline切り替え（MD3の詳細）
         const icon = item.querySelector('.material-symbols-outlined');
         if (icon) {
             icon.style.fontVariationSettings = isActive ? "'FILL' 1" : "'FILL' 0";
         }
     });
+
+    // インジケーターの位置を更新
+    if (activeItem && indicator) {
+        indicator.style.opacity = '1';
+        indicator.style.transform = `translateY(${activeItem.offsetTop}px)`;
+        indicator.style.height = `${activeItem.offsetHeight}px`;
+    } else if (indicator) {
+        indicator.style.opacity = '0';
+    }
 }
 
 // 全てのテーマボタン（ドロワー内、ボトムバー内）に一括適用
