@@ -3,18 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>鹿児島県立甲南高等学校 | Konan High School</title>
-    <meta name="description" content="鹿児島県立甲南高等学校の公式ウェブサイト。進路実績、行事予定、探究活動、ブログなど最新情報を発信しています。「剛・明・直」の精神のもと、次代のリーダーを育成します。">
+    <title>鹿児島県立甲南高等学校 | 公式ポータルサイト</title>
+    <link rel="canonical" href="https://konan.taisho-guy.org/" />
+    <meta name="description" content="鹿児島県立甲南高等学校の公式ポータルサイト。進路実績、行事予定、探究活動、ブログなど、散乱した情報を一元化し、最新情報をお届けします。「剛・明・直」の精神のもと、次代のリーダーを育成します。">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#300045">
 
     <!-- SEO: Open Graph Protocol -->
-    <meta property="og:title" content="鹿児島県立甲南高等学校">
+    <meta property="og:title" content="鹿児島県立甲南高等学校 | 真のポータルサイト">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://konan.taisho-guy.org/">
     <meta property="og:image" content="https://konan.taisho-guy.org/images/ogp.jpg">
     <meta property="og:description" content="各所に散乱している甲南の最新情報を1ヶ所に集約した真のポータルサイト">
 
-    <!-- Material Symbols & Fonts -->
+    <!-- Resource Hints: 外部リソースへの接続を最速化 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" crossorigin="anonymous">
     
     <!-- Material Symbols Outlinedフォント（アイコン表示用） -->
@@ -35,12 +43,18 @@
       "@context": "https://schema.org",
       "@type": "HighSchool",
       "name": "鹿児島県立甲南高等学校",
+      "description": "鹿児島県立甲南高等学校の公式ポータルサイト。「剛・明・直」の校訓のもと、世界で活躍するリーダーを育成します。",
       "url": "https://konan.taisho-guy.org/",
       "logo": "https://konan.taisho-guy.org/logo.svg",
+      "image": "https://konan.taisho-guy.org/images/ogp.jpg",
+      "telephone": "+81-99-254-0175",
+      "faxNumber": "+81-99-254-0176",
       "address": {
         "@type": "PostalAddress",
+        "postalCode": "890-0052",
         "addressLocality": "鹿児島市",
         "addressRegion": "鹿児島県",
+        "streetAddress": "上之園町23-1",
         "addressCountry": "JP"
       },
       "sameAs": [
@@ -116,7 +130,7 @@
                 <!-- Hero Section: ロゴと筆文字 -->
                 <section class="hero-section">
                     <div class="hero-logo-group">
-                        <div class="hero-name icon-mask"></div>
+                        <h1 class="hero-name icon-mask">鹿児島県立甲南高等学校</h1>
                     </div>
                 </section>
 

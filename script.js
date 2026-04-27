@@ -11,6 +11,19 @@ marked.setOptions({
   pedantic: false
 });
 
+// --- Global Caches & Constants ---
+const UI = {
+    html: document.documentElement,
+    body: document.body,
+    drawer: document.getElementById('nav-drawer'),
+    scrim: document.getElementById('scrim'),
+    mainContent: document.querySelector('.main-content'),
+    homeView: document.getElementById('home-view'),
+    contentContainer: document.getElementById('content-container')
+};
+
+const collator = new Intl.Collator('ja', { numeric: true, sensitivity: 'base' });
+
 /**
  * 1. テーマ・パーソナライゼーション
  */
@@ -33,7 +46,7 @@ function initTheme() {
  */
 function applyTheme(theme) {
     const isDark = theme === 'dark';
-    document.documentElement.setAttribute('data-theme', theme);
+    UI.html.setAttribute('data-theme', theme);
     try {
         // こちらも同様にエラーを捕捉
         localStorage.setItem('theme', theme);
@@ -65,29 +78,22 @@ const unifiedThemeController = (e) => {
     if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
     if (e.type === 'click') e.preventDefault();
 
-    const currentTheme = document.documentElement.getAttribute('data-theme');
+    const currentTheme = UI.html.getAttribute('data-theme');
     const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
 
     // 1. 遷移用クラスを付与（これによりポインタイベントがnoneになる）
-    document.body.classList.add('theme-transitioning');
+    UI.body.classList.add('theme-transitioning');
 
     // 2. テーマ適用
     applyTheme(nextTheme);
 
     // 3. アニメーション完了後にクラスを削除し、入力を復帰
     setTimeout(() => {
-        document.body.classList.remove('theme-transitioning');
+        UI.body.classList.remove('theme-transitioning');
     }, 250);
 };
 
 // DOM Elements
-const drawer = document.getElementById('nav-drawer');
-const scrim = document.getElementById('scrim');
-const menuBtn = document.getElementById('menu-btn');
-const contentContainer = document.getElementById('content-container');
-const homeView = document.getElementById('home-view');
-const navItems = document.querySelectorAll('.nav-item');
-
 // Config
 const sectionMap = {
     'news': 'news',
@@ -129,24 +135,29 @@ async function loadSearchIndex() {
         if (!res.ok) return;
         const searchData = await res.json();
         
-        // メモリ上のデータに検索インデックスをマージ
-        for (const [cat, items] of Object.entries(searchData)) {
-            if (directoriesData[cat]) {
-                directoriesData[cat].forEach(item => {
-                    // itemsは { "file.md": "text" } の形式になったため、直接アクセス可能
-                    if (items[item.file]) {
-                        item.searchIndex = items[item.file];
-                    }
-                });
+        const mergeTask = () => {
+            Object.keys(searchData).forEach(cat => {
+                const items = searchData[cat];
+                const dirCat = directoriesData[cat];
+                if (dirCat) {
+                    dirCat.forEach(item => {
+                        if (items[item.file]) item.searchIndex = items[item.file];
+                    });
+                }
+            });
+            isSearchIndexLoaded = true;
+            console.log('Search index loaded and merged.');
+            
+            const searchInput = document.getElementById('list-search-input');
+            if (searchInput && searchInput.value) {
+                 searchInput.dispatchEvent(new Event('input'));
             }
-        }
-        isSearchIndexLoaded = true;
-        console.log('Search index loaded and merged.');
-        
-        // 検索インデックス読み込み後に再レンダリング（既に入力がある場合のため）
-        const searchInput = document.getElementById('list-search-input');
-        if (searchInput && searchInput.value) {
-             searchInput.dispatchEvent(new Event('input'));
+        };
+
+        if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(mergeTask);
+        } else {
+            setTimeout(mergeTask, 1);
         }
     } catch (e) {
         console.warn('Background search index load failed:', e);
@@ -185,23 +196,24 @@ async function fetchDirectories() {
 
 // --- Mobile Navigation Logic ---
 function toggleDrawer() {
-    drawer.classList.toggle('open');
-    scrim.classList.toggle('open');
+    UI.drawer.classList.toggle('open');
+    UI.scrim.classList.toggle('open');
 }
 
 function closeDrawer() {
-    drawer.classList.remove('open');
-    scrim.classList.remove('open');
+    UI.drawer.classList.remove('open');
+    UI.scrim.classList.remove('open');
 }
 
+const menuBtn = document.getElementById('menu-btn');
 if (menuBtn) menuBtn.addEventListener('click', toggleDrawer);
-scrim.addEventListener('click', closeDrawer);
+UI.scrim.addEventListener('click', closeDrawer);
 
 // --- Event Delegation for Accordion Lazy Load ---
 // loadContentの外に出して、イベントリスナーが重複登録されるのを防ぐ
 // 'toggle'イベントはバブリングしないため、イベント委譲にはキャプチャフェーズの利用が必須です。
 // { capture: true } を指定することで、<details>要素で発生したtoggleイベントを親要素で捕捉します。
-contentContainer.addEventListener('toggle', async (e) => {
+UI.contentContainer.addEventListener('toggle', async (e) => {
     // イベントのターゲットが<details>要素でない場合は無視
     if (e.target.tagName !== 'DETAILS') return;
 
@@ -562,8 +574,7 @@ async function loadContent() {
         fabObserver = null;
     }
 
-    const mainContent = document.querySelector('.main-content');
-    mainContent.classList.add('loading');
+    UI.mainContent.classList.add('loading');
     // Wait for fade-out animation to complete
     setTimeout(async () => {
         if (window.innerWidth <= 840) closeDrawer();
@@ -571,13 +582,13 @@ async function loadContent() {
         const hash = window.location.hash || '#home';
 
         if (hash === '#home' || hash === '') {
-            homeView.style.display = 'flex';
-            contentContainer.style.display = 'none';
+            UI.homeView.style.display = 'flex';
+            UI.contentContainer.style.display = 'none';
             document.title = 'ホーム | 鹿児島県立甲南高等学校';
             updateActiveNav('#home');
         } else {
-            homeView.style.display = 'none';
-            contentContainer.style.display = 'block';
+            UI.homeView.style.display = 'none';
+            UI.contentContainer.style.display = 'block';
 
             const [baseHash, subPath] = hash.slice(1).split('/'); // e.g., news/ファイル名
             const sectionDir = sectionMap[baseHash] || baseHash;
@@ -634,7 +645,7 @@ async function loadContent() {
                     </div>`;
 
                     listHTML += `<div id="accordion-list-container" class="accordion-list"></div></div>`;
-                    contentContainer.innerHTML = listHTML;
+                    UI.contentContainer.innerHTML = listHTML;
 
                     // --- インクリメンタル・レンダリング（無限スクロール）の状態管理 ---
                     let currentFilteredItems = [];
@@ -689,10 +700,11 @@ async function loadContent() {
 
                         // 1. フィルタリング
                         let filtered = currentItems.filter(item => {
-                            // タイトル、日付、そして検索インデックス（本文要約）を対象に検索
-                            const text = (item.name + ' ' + (item.modified || '') + ' ' + (item.searchIndex || '')).toLowerCase();
-                            const matchesSearch = text.includes(searchTerm);
-                            
+                            const matchesSearch = !searchTerm || 
+                                item.name.toLowerCase().includes(searchTerm) || 
+                                (item.modified && item.modified.includes(searchTerm)) ||
+                                (item.searchIndex && item.searchIndex.toLowerCase().includes(searchTerm));
+
                             let matchesYear = true;
                             if (filterYear !== 'all') {
                                 matchesYear = (item.modified || '').includes(filterYear);
@@ -702,17 +714,12 @@ async function loadContent() {
 
                         // 2. ソート
                         filtered.sort((a, b) => {
-                            // 数値型のtimestampを優先使用し、高速かつ正確にソート
                             const tA = a.timestamp || 0;
                             const tB = b.timestamp || 0;
                             
-                            if (sortType === 'date-desc') {
-                                return tB - tA;
-                            } else if (sortType === 'date-asc') {
-                                return tA - tB;
-                            } else if (sortType === 'name-asc') {
-                                return a.name.localeCompare(b.name, 'ja');
-                            }
+                            if (sortType === 'date-desc') return tB - tA;
+                            if (sortType === 'date-asc') return tA - tB;
+                            if (sortType === 'name-asc') return collator.compare(a.name, b.name);
                             return 0;
                         });
 
@@ -771,8 +778,8 @@ async function loadContent() {
                     renderList();
 
                     document.title = `${pageTitleBase} | 鹿児島県立甲南高等学校`;
-                    enableTableSorting(contentContainer);
-                    enableImageLightbox(contentContainer);
+                    enableTableSorting(UI.contentContainer);
+                    enableImageLightbox(UI.contentContainer);
 
                 } else {
                     // === 詳細表示 ===
@@ -782,7 +789,7 @@ async function loadContent() {
                     const item = directories[sectionDir].find(i => i.file === targetFile);
                     if (!item) throw new Error('File not found');
 
-                    contentContainer.innerHTML = `
+                    UI.contentContainer.innerHTML = `
                         <div class="detail-header">
                             <button class="back-btn" onclick="handleBackAction()">
                                 <span class="material-symbols-outlined">arrow_back</span>
@@ -793,7 +800,7 @@ async function loadContent() {
                             ${getSkeletonUI('detail')}
                         </div>`;
 
-                    const bodyDiv = contentContainer.querySelector('.detail-body');
+                    const bodyDiv = UI.contentContainer.querySelector('.detail-body');
                     const encodedPath = `${sectionDir}/${encodeURIComponent(targetFile)}`;
                     const url = `contents/${encodedPath}`;
 
@@ -840,15 +847,14 @@ async function loadContent() {
 
             } catch (err) {
                 console.error(err);
-                contentContainer.innerHTML = `<h2>エラー</h2><p>ページの読み込みに失敗しました（${err.message}）。</p>`;
+                UI.contentContainer.innerHTML = `<h2>エラー</h2><p>ページの読み込みに失敗しました（${err.message}）。</p>`;
                 document.title = `エラー | 鹿児島県立甲南高等学校`;
             }
         }
-        // 修正: windowではなく、スクロール領域であるmainContentをスクロールさせる
-        mainContent.scrollTo(0, 0);
-        mainContent.classList.remove('loading');
-        orchestrateElements(mainContent); // ホーム画面のカードにも適用
-        initFab(); // ページコンテンツの描画後にFABの監視を再開/初期化
+        UI.mainContent.scrollTo(0, 0);
+        UI.mainContent.classList.remove('loading');
+        orchestrateElements(UI.mainContent);
+        initFab();
     }, 250); // Match CSS transition duration
 }
 
@@ -889,6 +895,7 @@ function initFab() {
 }
 
 function updateActiveNav(activeHash) {
+    const navItems = document.querySelectorAll('.nav-item');
     navItems.forEach(item => {
         const isActive = item.getAttribute('href') === activeHash;
         item.classList.toggle('active', isActive);
@@ -926,14 +933,12 @@ window.addEventListener('DOMContentLoaded', () => {
  * Predictive Back Gesture Support
  */
 window.addEventListener('hashchange', (e) => {
-    const mainContent = document.querySelector('.main-content');
-    
     // 戻る動作の瞬間にコンテンツを少し縮小させ、奥行きを出す
-    mainContent.classList.add('predictive-back-preview');
+    UI.mainContent.classList.add('predictive-back-preview');
     
     setTimeout(() => {
         loadContent(); // 実際のコンテンツ読み込み
-        mainContent.classList.remove('predictive-back-preview');
+        UI.mainContent.classList.remove('predictive-back-preview');
     }, 150);
 });
 
