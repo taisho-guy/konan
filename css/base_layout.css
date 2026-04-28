@@ -458,11 +458,6 @@ body.theme-transitioning {
     }
 
     /* 予測型戻るジェスチャーの視覚的ヒント（擬似的） */
-    .predictive-back-preview {
-        transform: scale(0.95);
-        border-radius: var(--shape-extra-large);
-        transition: transform 0.2s var(--md-sys-motion-standard);
-    }
 
     /* Markdown Mobile Adjustments */
     .markdown-body {

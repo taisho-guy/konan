@@ -20,13 +20,6 @@ async function loadContent() {
         updateActiveNav('#' + baseHash);
 
         // コンテンツが切り替わる前にスクロール位置をリセット
-        UI.mainContent.scrollTo(0, 0);
-        if (window.innerWidth <= 840) {
-            window.scrollTo({
-                top: 0,
-                behavior: 'instant'
-            }); // モバイルではwindowを瞬時にトップへ
-        }
 
         if (hash === '#home' || hash === '') {
             UI.homeView.style.display = 'flex';
@@ -376,17 +369,9 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * Predictive Back Gesture Support
- */
-window.addEventListener('hashchange', (e) => {
-    // 戻る動作の瞬間にコンテンツを少し縮小させ、奥行きを出す
-    UI.mainContent.classList.add('predictive-back-preview');
 
-    setTimeout(() => {
-        loadContent(); // 実際のコンテンツ読み込み
-        UI.mainContent.classList.remove('predictive-back-preview');
-    }, 150);
-});
+window.addEventListener('hashchange', loadContent);
+
 
 // ナビゲーションの「戻る」ボタンもブラウザ履歴を正しく利用するように修正
 const handleBackAction = () => {

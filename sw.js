@@ -23,10 +23,15 @@ const ASSETS = [
 
 self.addEventListener('install', (e) => {
     e.waitUntil(
-        Promise.all([
-            caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)),
-            self.skipWaiting() // キャッシュ完了後に即時 activate（waitUntil 内で保証）
-        ])
+        caches.open(CACHE_NAME)
+        .then(cache =>
+            Promise.all(
+                ASSETS.map(url =>
+                    cache.add(url).catch(err => console.warn('SW: キャッシュ失敗', url, err))
+                )
+            )
+        )
+        .then(() => self.skipWaiting())
     );
 });
 

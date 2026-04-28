@@ -103,10 +103,7 @@ details[open] .accordion-content-inner {
 
 /* === 詳細ビュー === */
 .detail-header {
-    position: -webkit-sticky;
-    /* Safari対応 */
-    position: sticky;
-    top: 0;
+    position: relative;
     background-color: var(--md-sys-color-background);
     border-bottom: 1px solid var(--md-sys-color-outline);
     padding: 12px 20px;
