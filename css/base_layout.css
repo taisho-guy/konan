@@ -345,6 +345,8 @@ body.theme-transitioning {
         height: auto;
         /* モバイルでは通常フローに戻す場合 */
         overflow-y: visible;
+        overflow-x: unset;
+        /* overflow coercion 防止: visible は auto に強制変換される仕様を回避 */
         padding-bottom: 100px;
     }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'konan-cache-v3-dod'; // Cache version updated to force refresh
+const CACHE_NAME = 'konan-cache-2026042801'; // レガシーファイル排除・再構成 // Cache version updated to force refresh
 const ASSETS = [
     './',
     './index.html',
@@ -6,14 +6,19 @@ const ASSETS = [
     './css/base_layout.css',
     './css/components.css',
     './js/memory/state_layout.js',
+    './js/systems/theme.js',
+    './js/systems/data_fetcher.js',
+    './js/systems/navigation.js',
+    './js/systems/animation.js',
+    './js/systems/snackbar.js',
+    './js/systems/ui_components.js',
+    './js/systems/content_loader.js',
     './js/events/command_queue.js',
-    './js/systems/execution_core.js',
-    './js/features/legacy_bridge.js',
     './logo.svg',
     './badge.svg',
     './name.svg',
     './favicon.svg',
-    './manifest.json'
+    './manifest.json',
 ];
 
 self.addEventListener('install', (e) => {

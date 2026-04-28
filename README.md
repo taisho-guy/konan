@@ -18,7 +18,7 @@
 | サニタイゼーション | [DOMPurify](https://github.com/cure53/DOMPurify) |
 | PWA | Service Worker + Web App Manifest |
 | スクレイパー | Python 3 / requests / BeautifulSoup4 |
-| ホスティング | 静的ファイル配信（GitHub Pages 等） |
+| ホスティング | 静的ファイル配信（Codeberg Pages） |
 | フォーマッター | `fmt.py`（jsbeautifier / cssbeautifier / beautifulsoup4） |
 
 ---
@@ -82,12 +82,11 @@
 ### 必要環境
 
 - Python 3.10 以上
-- pip
 
 ### 依存パッケージのインストール
 
 ```bash
-pip install requests beautifulsoup4
+pacman install python-requests python-beautifulsoup4
 ```
 
 ---
