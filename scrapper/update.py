@@ -19,7 +19,7 @@ class IndexBuilder:
             if len(nums) >= 3:
                 return int(f"{nums[0]}{nums[1].zfill(2)}{nums[2].zfill(2)}")
             return 0
-        except:
+        except Exception:
             return 0
 
     def run(self):

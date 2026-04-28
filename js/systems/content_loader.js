@@ -36,7 +36,8 @@ async function loadContent() {
             if (!subPath) {
                 UI.contentContainer.innerHTML = `<div class="content-wrapper"><h1 class="section-title">${pageTitleBase}</h1><div class="list-controls">${getSkeletonUI('list-controls')}</div><div id="accordion-list-container" class="accordion-list">${getSkeletonUI('accordion-list')}</div></div>`;
             } else {
-                UI.contentContainer.innerHTML = `<div class="detail-header"><button class="back-btn" onclick="handleBackAction()"><span class="material-symbols-outlined">arrow_back</span></button><h2 class="detail-title skeleton skeleton-title" style="width: 60%; margin: 0;"></h2></div><div class="detail-body">${getSkeletonUI('detail')}</div>`;
+                UI.contentContainer.innerHTML = `<div class="detail-header"><button class="back-btn" id="back-btn-detail"><span class="material-symbols-outlined">arrow_back</span></button><h2 class="detail-title skeleton skeleton-title" style="width: 60%; margin: 0;"></h2></div><div class="detail-body">${getSkeletonUI('detail')}</div>`;
+                UI.contentContainer.querySelector('#back-btn-detail')?.addEventListener('click', handleBackAction);
             }
 
             try {
@@ -243,7 +244,7 @@ async function loadContent() {
 
                     UI.contentContainer.innerHTML = `
                         <div class="detail-header">
-                            <button class="back-btn" onclick="handleBackAction()">
+                            <button class="back-btn" id="back-btn-detail">
                                 <span class="material-symbols-outlined">arrow_back</span>
                             </button>
                             <h2 class="detail-title">${item.name}</h2>
@@ -277,12 +278,9 @@ async function loadContent() {
                             if (metaDesc) metaDesc.setAttribute('content', pageDesc);
 
                             // XSS脆弱性対策：markedで生成したHTMLをDOMPurifyでサニタイズ
-                            const rawHTML = marked.parse(mdText);
-                            const sanitizedHTML = DOMPurify.sanitize(rawHTML);
-                            bodyDiv.innerHTML = sanitizedHTML.replace(/<table>/g, '<div class="table-wrapper"><table>').replace(/<\/table>/g, '</table></div>');
-                            enableTableSorting(bodyDiv);
-                            setupImageFallback(bodyDiv); // 画像フォールバック適用
-                            enableImageLightbox(bodyDiv);
+                            const mdText = await renderMarkdownContent(url, bodyDiv, loadDetailContent);
+                            if (!mdText) return;
+
                             orchestrateElements(bodyDiv);
                         } catch (err) {
                             console.error(err);
@@ -313,38 +311,37 @@ function updateActiveNav(activeHash) {
     const indicator = document.getElementById('nav-indicator');
     let activeItem = null;
 
-    // 現在のURLハッシュのベース部分を取得 (例: #news/abc -> #news)
     const currentBase = activeHash.split('/')[0];
 
+    // Phase1 (即時): active クラスと icon fill の切り替え (レイアウト計算なし)
     navItems.forEach(item => {
-        // 完全一致、またはベース部分が一致する場合にアクティブとする
         const itemHref = item.getAttribute('href');
         const isActive = itemHref === currentBase;
-
         item.classList.toggle('active', isActive);
-
-        if (isActive) {
-            activeItem = item;
-        }
-
-        // アイコンのFill/Outline切り替え（MD3の詳細）
+        if (isActive) activeItem = item;
         const icon = item.querySelector('.material-symbols-outlined');
         if (icon) {
             icon.style.fontVariationSettings = isActive ? "'FILL' 1" : "'FILL' 0";
         }
     });
 
-    // インジケーターの位置を更新
-    if (activeItem && indicator) {
-        indicator.style.opacity = '1';
-        // item.offsetTop は親要素のパディング込の相対位置なのでそのまま利用可能
-        const top = activeItem.offsetTop; // nav-itemの親要素に対する相対位置
+    if (!indicator) return;
+
+    if (!activeItem) {
+        indicator.style.opacity = '0';
+        return;
+    }
+
+    // Phase2 (fonts.ready 後): フォントロード完了後に offsetTop/offsetHeight を確定する
+    // Material Symbols が未ロードだと nav-item の高さが不正確になり indicator がずれる
+    // fonts.ready が解決済みの場合はマイクロタスクとして即実行されるためページ遷移でも問題ない
+    document.fonts.ready.then(() => {
+        const top = activeItem.offsetTop;
         const height = activeItem.offsetHeight;
         indicator.style.transform = `translateY(${top}px)`;
         indicator.style.height = `${height}px`;
-    } else if (indicator) {
-        indicator.style.opacity = '0';
-    }
+        indicator.style.opacity = '1';
+    });
 }
 
 // 全てのテーマボタン（ドロワー内、ボトムバー内）に一括適用
@@ -374,7 +371,7 @@ window.addEventListener('hashchange', loadContent);
 
 
 // ナビゲーションの「戻る」ボタンもブラウザ履歴を正しく利用するように修正
-const handleBackAction = () => {
+function handleBackAction() {
     const hash = window.location.hash || '#home';
     const baseHash = hash.slice(1).split('/')[0];
     // 同一オリジン内の履歴がある場合のみ back()、なければセクション一覧へ
@@ -384,7 +381,6 @@ const handleBackAction = () => {
         location.hash = '#' + (sectionMap[baseHash] !== undefined ? baseHash : 'home');
     }
 };
-window.handleBackAction = handleBackAction;
 
 /**
  * 3. Service Workerの登録

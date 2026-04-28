@@ -42,8 +42,8 @@ class BaseHandler:
                 # リモートがローカルより古い、または同じならスキップ
                 if remote_ts <= local_ts:
                     return False
-        except:
-            pass # エラー時は安全側に倒して取得する
+        except Exception:
+            pass  # エラー時は安全側に倒して取得する
         return True
 
     def save_content(self, save_dir, title, date_str, content_html, is_static=False):

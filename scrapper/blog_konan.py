@@ -9,6 +9,7 @@ class BlogScraper(BaseHandler):
         super().__init__()
         self.url = "https://edunet002.synapse-blog.jp/konan/"
         self.save_dir = "contents/blog"
+        self._seen_urls: set = set()
 
     def process_entry(self, entry_url):
         try:

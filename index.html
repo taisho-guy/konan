@@ -130,10 +130,10 @@
                 <button class="icon-button" id="menu-btn">
                     <span class="material-symbols-outlined">menu</span>
                 </button>
-                <button class="icon-button" onclick="location.hash='#reunion'">
+                <button class="icon-button" data-hash="#reunion">
                     <span class="material-symbols-outlined">groups</span>
                 </button>
-                <button class="icon-button" onclick="location.hash='#news'">
+                <button class="icon-button" data-hash="#news">
                     <span class="material-symbols-outlined">notifications</span>
                 </button>
             </footer>
@@ -147,5 +147,12 @@
 <script defer="" src="js/systems/ui_components.js"></script>
 <script defer="" src="js/systems/content_loader.js"></script>
 <script defer="" src="js/events/command_queue.js"></script>
+<script>
+// data-hash ボタンのイベント委譲 (onclick属性代替)
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-hash]');
+    if (btn) location.hash = btn.dataset.hash;
+});
+</script>
     </body>
 </html>

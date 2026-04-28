@@ -29,29 +29,7 @@ UI.contentContainer.addEventListener('toggle', async (e) => {
         const rawPath = contentDiv.dataset.file;
         const encodedPath = rawPath.split('/').map(encodeURIComponent).join('/');
         const url = `contents/${encodedPath}`;
-
-        const loadAccordionContent = async () => {
-            contentDiv.innerHTML = getSkeletonUI('detail');
-            try {
-                const res = await fetch(url);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const mdText = await res.text();
-                // XSS脆弱性対策：markedで生成したHTMLをDOMPurifyでサニタイズ
-                const rawHTML = marked.parse(mdText);
-                const sanitizedHTML = DOMPurify.sanitize(rawHTML);
-                contentDiv.innerHTML = sanitizedHTML.replace(/<table>/g, '<div class="table-wrapper"><table>').replace(/<\/table>/g, '</table></div>');
-                enableTableSorting(contentDiv);
-                setupImageFallback(contentDiv); // 画像フォールバック適用
-                enableImageLightbox(contentDiv);
-            } catch (err) {
-                console.error(err);
-                contentDiv.innerHTML = `<div class="error-state">
-            <span class="material-symbols-outlined">error</span>
-            <p>読み込みに失敗しました。</p>
-        </div>`;
-                showSnackbar('コンテンツの取得に失敗', '再試行', loadAccordionContent);
-            }
-        }
+        const loadAccordionContent = () => renderMarkdownContent(url, contentDiv, loadAccordionContent);
         loadAccordionContent();
     }
 }, {

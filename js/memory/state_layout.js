@@ -1,19 +1,15 @@
 // js/memory/state_layout.js
-// グローバル状態・定数・DOMキャッシュ (SoA移行前の初期レイアウト)
+// グローバル状態・定数・DOMキャッシュ
+// 責務: UI参照キャッシュ | セクション設定 | 可変グローバルフラグ | Library設定
 
-// --- Library Configurations ---
-// Marked.js Configuration
-// gfm: true - GitHub Flavored Markdownを有効化（テーブル、打ち消し線など）
-// breaks: true - 改行を<br>タグに変換し、直感的な文章作成をサポート
-// pedantic: false - GFMとの互換性を保つため、厳密なMarkdown仕様には準拠しない
-// DOMPurifyで別途サニタイズするため、markedの'sanitize'オプション（廃止）は不要です。
-if (typeof marked !== 'undefined') marked.setOptions({
+// --- Library設定 ---
+marked?.setOptions({
     gfm: true,
     breaks: true,
     pedantic: false
-})
+});
 
-// --- Global Caches & Constants ---
+// --- DOMキャッシュ ---
 const UI = {
     html: document.documentElement,
     body: document.body,
@@ -29,8 +25,7 @@ const collator = new Intl.Collator('ja', {
     sensitivity: 'base'
 });
 
-// DOM Elements
-// Config
+// --- セクション設定 ---
 const sectionMap = {
     'news': 'news',
     'blog': 'blog',
@@ -50,8 +45,10 @@ const sectionTitles = {
 };
 
 // ディレクトリデータのキャッシュ
+// fetchDirectories()の結果キャッシュ。data_fetcher.jsが書き込む
 let directoriesData = null;
 
+// 検索インデックスのロード済みフラグ
 let isSearchIndexLoaded = false;
 
 const menuBtn = document.getElementById('menu-btn');
