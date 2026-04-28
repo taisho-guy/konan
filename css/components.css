@@ -1,0 +1,517 @@
+/* 物理レイヤー: Components & States */
+/* 開閉中のスタイル */
+details.accordion-item.is-animating {
+    pointer-events: none;
+    /* 連打防止 */
+}
+
+summary.accordion-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    min-height: 56px;
+    /* タップターゲット確保 */
+    cursor: pointer;
+    list-style: none;
+    font-weight: 500;
+    user-select: none;
+    position: sticky;
+    /* タイトルを固定 */
+    top: 0;
+    z-index: 5;
+    /* コンテンツより手前に表示 */
+    background-color: var(--md-sys-color-surface-container);
+    border-radius: var(--shape-large);
+    transition: border-radius 0.2s, background-color 0.2s;
+}
+
+/* 展開時は下側を直角にし、裏を通るコンテンツが角の隙間から見えないようにする */
+details[open] > summary.accordion-summary {
+    border-radius: var(--shape-large) var(--shape-large) 0 0;
+}
+
+summary.accordion-summary::-webkit-details-marker {
+    display: none;
+}
+
+/* 新しいアイコン用スタイル */
+.accordion-indicator {
+    font-size: 24px;
+    color: var(--md-sys-color-on-surface-variant);
+    transition: transform 0.28s;
+    margin-left: 16px;
+}
+
+details[open] .accordion-indicator {
+    transform: rotate(180deg);
+}
+
+.accordion-title {
+    flex-grow: 1;
+}
+
+.accordion-date {
+    color: var(--md-sys-color-on-surface-variant);
+    margin-left: 16px;
+}
+
+.accordion-content {
+    background: var(--md-sys-color-surface);
+    margin: 0 12px 12px;
+    /* 親枠の中に配置するための余白 */
+    border-radius: var(--shape-medium);
+    padding: 24px;
+}
+
+/* Wrapper for smooth accordion animation */
+.accordion-content-wrapper {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.3s var(--md-sys-motion-standard);
+    /* 重要: グリッドコンテナ自体の幅計算を安定させる */
+    width: 100%;
+    background-color: var(--md-sys-color-surface-container);
+    border-radius: 0 0 var(--shape-large) var(--shape-large);
+    margin-top: 0;
+    /* これで「内側は常に角丸」が保証される */
+    overflow: hidden;
+}
+
+/* open属性があるときは開く */
+details[open] .accordion-content-wrapper {
+    grid-template-rows: 1fr;
+}
+
+.accordion-content-inner {
+    min-height: 0;
+    /* Grid内での高さ確保に必須 */
+    /* 重要: Gridアイテムの幅がコンテンツによって押し広げられるのを防ぐ */
+    min-width: 0;
+    width: 100%;
+    /* 親の幅に合わせる */
+    box-sizing: border-box;
+    /* パディングを含める */
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    /* 横幅からはみ出るコンテンツ（表など）をスクロールさせる */
+    overflow-x: auto;
+}
+
+/* 開いた状態の中身 */
+details[open] .accordion-content-inner {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* === 詳細ビュー === */
+.detail-header {
+    position: -webkit-sticky;
+    /* Safari対応 */
+    position: sticky;
+    top: 0;
+    background-color: var(--md-sys-color-background);
+    border-bottom: 1px solid var(--md-sys-color-outline);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 10;
+    backdrop-filter: blur(12px);
+}
+
+.back-btn {
+    width: 48px;
+    height: 48px;
+    background: none;
+    border: none;
+    color: var(--md-sys-color-primary);
+    font-size: 28px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.detail-title {
+    margin: 0;
+    font-size: 1.4rem;
+    flex-grow: 1;
+}
+
+.detail-body {
+    padding: 40px 24px;
+    /* モバイル対応も含めたパディング */
+    max-width: 1000px;
+    /* 中央揃え */
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* モバイル調整 */
+@media (max-width: 840px) {
+
+    /* Mobile Adjustments */
+    .markdown-body {
+        padding: 24px 16px;
+    }
+
+    .markdown-body h1 {
+        font-size: 1.75rem;
+    }
+
+    .markdown-body td,
+    .markdown-body th {
+        padding: 12px 16px;
+    }
+
+    .detail-body,
+    .accordion-content {
+        padding: 20px;
+    }
+
+    .detail-header {
+        padding: 12px 16px;
+    }
+
+    .accordion-summary {
+        padding: 12px 16px;
+    }
+}
+
+/* Error State */
+.error-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    color: var(--md-sys-color-on-surface-variant);
+    text-align: center;
+}
+
+.error-state .material-symbols-outlined {
+    font-size: 48px;
+    color: var(--md-sys-color-error, #B3261E);
+}
+
+/* === Search Bar (MD3 Style) === */
+.search-bar-wrapper {
+    position: relative;
+    width: 100%;
+    margin-bottom: 0;
+    /* list-controlsのgapで制御するためリセット */
+}
+
+.search-input {
+    width: 100%;
+    height: 56px;
+    background-color: var(--md-sys-color-surface-container-high);
+    border: none;
+    border-radius: var(--shape-full);
+    padding: 0 16px 0 52px;
+    font-size: 1rem;
+    color: var(--md-sys-color-on-surface);
+    transition: background-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.search-input:focus {
+    background-color: var(--md-sys-color-surface-container-highest);
+    outline: none;
+    box-shadow: 0 0 0 2px var(--md-sys-color-primary);
+}
+
+.search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--md-sys-color-on-surface-variant);
+    pointer-events: none;
+    font-size: 24px;
+}
+
+.search-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--md-sys-color-on-surface-variant);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 50%;
+    display: none;
+    /* 初期状態は非表示 */
+    align-items: center;
+    justify-content: center;
+}
+
+/* === List Controls (Search, Sort, Filter) === */
+.list-controls {
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.filter-sort-group {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.select-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 160px;
+    /* モバイルでも押しやすい幅 */
+}
+
+.select-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--md-sys-color-primary);
+    pointer-events: none;
+    font-size: 20px;
+    z-index: 1;
+}
+
+.control-select {
+    width: 100%;
+    height: 56px;
+    /* 検索バーと高さを合わせる */
+    padding: 0 16px 0 44px;
+    border-radius: var(--shape-small);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    /* 枠線あり */
+    background-color: var(--md-sys-color-surface-container-high);
+    /* 背景色 */
+    color: var(--md-sys-color-on-surface);
+    font-size: 1rem;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+    font-family: inherit;
+}
+
+.control-select:focus {
+    outline: none;
+    border-color: var(--md-sys-color-primary);
+    background-color: var(--md-sys-color-surface-container-highest);
+    box-shadow: 0 0 0 2px var(--md-sys-color-primary);
+}
+
+/* Custom Arrow for Select */
+.select-wrapper::after {
+    content: 'expand_more';
+    font-family: 'Material Symbols Outlined';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--md-sys-color-on-surface-variant);
+    pointer-events: none;
+    font-size: 24px;
+}
+
+/* =========================================
+   RICH ANIMATIONS COLLECTION
+   ========================================= */
+
+/* 基本設定: すべてのアニメーション要素に適用 */
+.reveal-item {
+    opacity: 0;
+    /* GPUアクセラレーションを有効化しつつ、初期位置を設定 */
+    transform: translate3d(0, 20px, 0);
+    transition: opacity 0.6s var(--md-sys-motion-standard), transform 0.6s var(--md-sys-motion-standard) !important;
+    will-change: opacity, transform;
+}
+
+/* 表示状態 */
+.reveal-item.visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    filter: blur(0);
+}
+
+/* --- バリエーション用クラス (JSでランダム付与) --- */
+
+/* 1. スライドアップ (標準) */
+.anim-slide-up {
+    transform: translate3d(0, 30px, 0);
+}
+
+/* 2. ズームイン (手前から奥へ) */
+.anim-zoom-in {
+    transform: scale(0.9) translate3d(0, 10px, 0);
+}
+
+/* 3. ブラーイン (ぼかしから鮮明に) */
+.anim-blur-in {
+    filter: blur(10px);
+    transform: scale(1.05);
+    transition: opacity 0.8s ease, transform 0.8s ease, filter 0.8s ease;
+}
+
+/* 4. スライドイン・フロム・レフト */
+.anim-slide-left {
+    transform: translate3d(-30px, 0, 0);
+}
+
+/* 5. ポップアップ (少しバウンスするような動き) */
+.anim-pop {
+    transform: scale(0.5);
+    transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* バウンス効果 */
+}
+
+/* --- スタッガー遅延 (順次表示) --- */
+/* SCSSループが使えないため、CSS変数または個別指定を使用 */
+.reveal-item:nth-child(1) {
+    transition-delay: 50ms;
+}
+
+.reveal-item:nth-child(2) {
+    transition-delay: 100ms;
+}
+
+.reveal-item:nth-child(3) {
+    transition-delay: 150ms;
+}
+
+.reveal-item:nth-child(4) {
+    transition-delay: 200ms;
+}
+
+.reveal-item:nth-child(5) {
+    transition-delay: 250ms;
+}
+
+.reveal-item:nth-child(6) {
+    transition-delay: 300ms;
+}
+
+.reveal-item:nth-child(7) {
+    transition-delay: 350ms;
+}
+
+.reveal-item:nth-child(8) {
+    transition-delay: 400ms;
+}
+
+.reveal-item:nth-child(n+9) {
+    transition-delay: 450ms;
+}
+
+/* ユーザー設定: 視差効果を減らす設定への配慮 */
+@media (prefers-reduced-motion: reduce) {
+
+    .reveal-item,
+    .anim-slide-up,
+    .anim-zoom-in,
+    .anim-blur-in,
+    .anim-slide-left,
+    .anim-pop {
+        transition: opacity 0.3s ease !important;
+        transform: none !important;
+        filter: none !important;
+        transition-delay: 0s !important;
+    }
+}
+
+/* 
+  インタラクティブモード: 
+  出現アニメーション完了後にこのクラスが付与される。
+  ここで初めてホバー用の高速なトランジション(0.2s)で上書きする。
+*/
+.info-card.interactive {
+    transition: transform 0.2s var(--md-sys-motion-standard), background-color 0.2s var(--md-sys-motion-standard) !important;
+}
+
+/* ホバー時の挙動を明示 */
+.info-card.interactive:hover {
+    background-color: var(--md-sys-color-primary-container);
+    transform: translateY(-4px);
+}
+
+/* 閉じるアニメーション用: open属性はあるが、中身を潰す */
+details.accordion-item.closing .accordion-content-wrapper {
+    grid-template-rows: 0fr !important;
+}
+
+details.accordion-item.closing .accordion-content-inner {
+    opacity: 0 !important;
+    transform: translateY(-10px) !important;
+}
+
+/* =========================================
+   MISSING ANIMATION DEFINITIONS
+   ========================================= */
+
+/* 1. Loading Spinner (HTMLで使用されているが未定義だったもの) */
+.spinner {
+    width: 48px;
+    height: 48px;
+    border: 5px solid var(--md-sys-color-surface-container-highest);
+    border-bottom-color: var(--md-sys-color-primary);
+    border-radius: 50%;
+    display: block;
+    box-sizing: border-box;
+    animation: rotation 1s linear infinite;
+    margin: 60px auto;
+}
+
+@keyframes rotation {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* 2. Ripple Effect (Interactive Feedback) */
+/* カード、ボタン、リストアイテムに適用 */
+.info-card,
+.nav-item,
+.icon-button,
+.back-btn,
+.accordion-summary {
+    position: relative;
+    overflow: hidden;
+    /* リップルのはみ出し防止 */
+}
+
+.info-card::after,
+.nav-item::after,
+.icon-button::after,
+.back-btn::after,
+.accordion-summary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--md-sys-color-on-surface);
+    opacity: 0;
+    transition: opacity 0.2s linear;
+    pointer-events: none;
+}
+
+.info-card:active::after,
+.nav-item:active::after,
+.icon-button:active::after,
+.back-btn:active::after,
+.accordion-summary:active::after {
+    opacity: 0.12;
+    /* Pressed state opacity */
+}

@@ -1,0 +1,518 @@
+/* 物理レイヤー: Structure */
+.markdown-body tr:last-child td {
+    border-bottom: none;
+}
+
+.markdown-body tr:hover td {
+    background-color: var(--md-sys-color-surface-container-high);
+}
+
+/* Blockquotes as Elevated Cards */
+.markdown-body blockquote {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    margin: 32px 0;
+    padding: 24px 32px;
+    border-left: none;
+    border-radius: var(--shape-large);
+    position: relative;
+    font-style: normal;
+}
+
+.markdown-body blockquote::before {
+    content: "format_quote";
+    font-family: 'Material Symbols Outlined';
+    position: absolute;
+    top: -12px;
+    left: 24px;
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--shape-small);
+    font-size: 20px;
+}
+
+/* List Items with MD3 Rhythm */
+.markdown-body ul,
+.markdown-body ol {
+    padding-left: 8px;
+    margin: 24px 0;
+}
+
+.markdown-body li {
+    list-style: none;
+    position: relative;
+    padding-left: 32px;
+    margin-bottom: 12px;
+}
+
+.markdown-body ul li::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 10px;
+    width: 8px;
+    height: 8px;
+    background-color: var(--md-sys-color-primary);
+    border-radius: var(--shape-full);
+}
+
+/* Interactive Elements (Links) */
+.markdown-body a {
+    color: var(--md-sys-color-primary);
+    text-decoration: none;
+    padding: 2px 4px;
+    margin: 0 -4px;
+    border-radius: var(--shape-extra-small);
+    transition: background-color 0.2s, background-size 0.3s var(--md-sys-motion-easing-emphasized);
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    background: linear-gradient(to right, var(--md-sys-color-primary), var(--md-sys-color-primary)) 0% 100% / 0% 1px no-repeat;
+}
+
+.markdown-body a:hover {
+    background-color: rgba(var(--md-sys-color-primary-rgb), 0.08);
+    border-bottom-color: transparent;
+    background-size: 100% 1px;
+}
+
+/* Media Elements */
+.markdown-body img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--shape-large);
+    margin: 32px 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    /* 画像読み込み中のレイアウトシフト防止（アスペクト比が既知の場合有効だが、汎用的には以下） */
+    display: block;
+}
+
+/* 画像読み込みエラー時のフォールバック */
+.image-fallback {
+    opacity: 0.5;
+    border: 1px dashed var(--md-sys-color-outline);
+    padding: 40px;
+    background-color: var(--md-sys-color-surface-container);
+    object-fit: contain;
+}
+
+/* Horizontal Rule */
+.markdown-body hr {
+    border: none;
+    height: 4px;
+    background-color: var(--md-sys-color-surface-container-high);
+    border-radius: var(--shape-full);
+    margin: 48px auto;
+    width: 50%;
+}
+
+/* Table Sort Indicators */
+.markdown-body th {
+    position: relative;
+    transition: background-color 0.2s;
+    cursor: pointer;
+    user-select: none;
+    padding-right: 32px;
+}
+
+.markdown-body th::after {
+    content: 'unfold_more';
+    font-family: 'Material Symbols Outlined';
+    font-size: 18px;
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+.markdown-body th[data-order="asc"]::after,
+.markdown-body th[aria-sort="ascending"]::after {
+    content: 'expand_less';
+    opacity: 1;
+    color: var(--md-sys-color-primary);
+}
+
+.markdown-body th[data-order="desc"]::after,
+.markdown-body th[aria-sort="descending"]::after {
+    content: 'expand_more';
+    opacity: 1;
+    color: var(--md-sys-color-primary);
+}
+
+.markdown-body tbody {
+    transition: opacity 0.2s var(--md-sys-motion-standard);
+}
+
+/* MD3 Lightbox Overlay */
+.md3-lightbox-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.9);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s var(--md-sys-motion-standard);
+    backdrop-filter: blur(8px);
+    cursor: zoom-out;
+}
+
+.md3-lightbox-overlay.active {
+    opacity: 1;
+}
+
+.md3-lightbox-content {
+    max-width: 90%;
+    max-height: 90%;
+    border-radius: var(--shape-large);
+    transform: scale(0.9);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* Bounce effect */
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+}
+
+.md3-lightbox-overlay.active .md3-lightbox-content {
+    transform: scale(1);
+}
+
+/* =========================================
+   MD3 SKELETON SCREEN SYSTEM
+   ========================================= */
+
+/* 骨組みのベースアニメーション */
+@keyframes md3-skeleton-shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+.skeleton {
+    background: linear-gradient(90deg,
+            var(--md-sys-color-surface-container-high) 25%,
+            var(--md-sys-color-surface-container-highest) 50%,
+            var(--md-sys-color-surface-container-high) 75%);
+    background-size: 200% 100%;
+    animation: md3-skeleton-shimmer 1.5s infinite linear;
+    border-radius: var(--shape-small);
+    display: block;
+}
+
+/* 各要素のスケルトン形状 */
+.skeleton-title {
+    width: 60%;
+    height: 32px;
+    margin-bottom: 24px;
+    border-radius: var(--shape-medium);
+}
+
+.skeleton-text {
+    width: 100%;
+    height: 16px;
+    margin-bottom: 12px;
+}
+
+.skeleton-image {
+    width: 100%;
+    /* 古いブラウザとの互換性を最大化するため、aspect-ratioの代わりにpadding-topハックを使用 */
+    height: 0;
+    padding-top: 56.25%;
+    /* 16:9 アスペクト比 (9 / 16 * 100) */
+    border-radius: var(--shape-extra-large);
+    margin: 32px 0;
+}
+
+/* MD3 Snackbar - Bottom Center */
+#snackbar-container {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(150px);
+    background-color: var(--md-sys-color-inverse-surface, #313033);
+    color: var(--md-sys-color-inverse-on-surface, #F4EFF4);
+    padding: 12px 24px;
+    border-radius: var(--shape-small);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    z-index: 3000;
+    transition: transform 0.3s var(--md-sys-motion-standard);
+    min-width: 320px;
+}
+
+/* ボタンの統合：ナビゲーションバーの一部として同化 */
+.actions-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#snackbar-container.show {
+    transform: translateX(-50%) translateY(0);
+}
+
+.snackbar-action {
+    color: var(--md-sys-color-primary-container);
+    text-transform: uppercase;
+    font-weight: 700;
+    cursor: pointer;
+    background: none;
+    border: none;
+}
+
+.theme-toggle-btn {
+    user-select: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* 波及アニメーション中のボディ制御 (BrokenPipeError対策) */
+body.theme-transitioning {
+    overflow: hidden;
+    /* アニメーション中のスクロールによる座標ズレを防止 */
+    pointer-events: none;
+    /* 全ての入力を一時遮断し、BrokenPipeの原因となるリクエストを防ぐ */
+}
+
+#theme-reveal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    pointer-events: none;
+    will-change: clip-path;
+}
+
+/* =========================================
+   MOBILE & RESPONSIVE DESIGN
+   ========================================= */
+/* Mobile Elements */
+.mobile-only {
+    display: none;
+}
+
+/* Scrim (モーダル表示時の背景オーバーレイ)
+   opacityとpointer-eventsで制御することで、display:noneよりも滑らかなアニメーションを実現 */
+.scrim {
+    position: fixed;
+    inset: 0;
+    /* top, right, bottom, left: 0 */
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    /* ドロワー(1000)の直下 */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    backdrop-filter: blur(2px);
+}
+
+.scrim.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+@media (max-width: 840px) {
+
+    /* Hide Desktop Elements */
+    .desktop-only {
+        display: none;
+    }
+
+    .mobile-only {
+        display: flex;
+    }
+
+    /* Layout Adjustments */
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .main-content {
+        margin-left: 0;
+        width: 100% !important;
+        height: auto;
+        /* モバイルでは通常フローに戻す場合 */
+        overflow-y: visible;
+        padding-bottom: 100px;
+    }
+
+    /* モバイルドロワーも完全なフローティングスタイルに統一 */
+    .nav-drawer {
+        top: 12px;
+        left: 12px;
+        height: calc(100vh - 24px);
+        border-radius: var(--shape-extra-large);
+        transform: translateX(calc(-100% - 24px));
+        /* 影や余白を含めて完全に隠す */
+        width: calc(100% - 24px);
+        /* モバイルでは画面幅に合わせつつ余白を確保 */
+        max-width: 320px;
+        box-shadow: 8px 0 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .nav-drawer.open {
+        transform: translateX(0);
+    }
+
+    body {
+        overflow: auto;
+        /* モバイルではbodyスクロール */
+    }
+
+    /* Mobile nav item animation */
+    .nav-drawer .nav-item {
+        opacity: 0;
+        transform: translateX(-20px);
+        transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.2s, color 0.2s;
+    }
+
+    .nav-drawer.open .nav-item {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    /* Stagger delay for nav items (indicator is child 1, so items start from 2) */
+    .nav-drawer.open .nav-item:nth-child(2) {
+        transition-delay: 0.05s;
+    }
+
+    .nav-drawer.open .nav-item:nth-child(3) {
+        transition-delay: 0.10s;
+    }
+
+    .nav-drawer.open .nav-item:nth-child(4) {
+        transition-delay: 0.15s;
+    }
+
+    .nav-drawer.open .nav-item:nth-child(5) {
+        transition-delay: 0.20s;
+    }
+
+    .nav-drawer.open .nav-item:nth-child(6) {
+        transition-delay: 0.25s;
+    }
+
+    .nav-drawer.open .nav-item:nth-child(7) {
+        transition-delay: 0.30s;
+    }
+
+    .nav-drawer.open .nav-item:nth-child(8) {
+        transition-delay: 0.35s;
+    }
+
+    .nav-drawer.open .nav-item:nth-child(9) {
+        transition-delay: 0.40s;
+    }
+
+    .nav-drawer.open .nav-item:nth-child(10) {
+        transition-delay: 0.45s;
+    }
+
+    /* Bottom App Bar (Mobile Nav Trigger) */
+    .bottom-app-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: var(--bottom-bar-height);
+        background-color: rgba(var(--md-sys-color-surface-container), 0.8);
+        backdrop-filter: blur(10px);
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        box-sizing: border-box;
+        z-index: 500;
+    }
+
+    #snackbar-container {
+        bottom: 100px;
+    }
+
+    .bottom-app-bar .actions-container {
+        padding-right: 0;
+    }
+
+    .icon-button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 12px;
+        color: var(--md-sys-color-on-surface);
+        border-radius: 50%;
+    }
+
+    /* 予測型戻るジェスチャーの視覚的ヒント（擬似的） */
+    .predictive-back-preview {
+        transform: scale(0.95);
+        border-radius: var(--shape-extra-large);
+        transition: transform 0.2s var(--md-sys-motion-standard);
+    }
+
+    /* Markdown Mobile Adjustments */
+    .markdown-body {
+        padding: 20px;
+    }
+}
+
+/* === 一覧・詳細ビュー共通 === */
+/* コンテンツラッパー：中央揃えとパディングを一元管理 */
+.content-wrapper {
+    max-width: 1200px;
+    margin: 0;
+    width: 100%;
+    padding: 40px 24px;
+    /* 上下の余白もここで管理 */
+    box-sizing: border-box;
+}
+
+.section-title {
+    color: var(--md-sys-color-primary);
+    border-bottom: none;
+    /* MD3化: 余白とタイポグラフィで表現 */
+    font-size: 1.1rem;
+    font-weight: 500;
+    padding: 32px 0 16px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* === アコーディオン一覧 === */
+.accordion-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    /* カード間の隙間 */
+    width: 100%;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+details.accordion-item {
+    background-color: transparent;
+    border-radius: 0;
+    margin-bottom: 12px;
+    border: none;
+    /* 枠線なし */
+    /* スティッキーヘッダーを機能させるため visible に設定 */
+    overflow: visible;
+    transition: margin-bottom 0.2s;
+}
+
+details[open].accordion-item {
+    background-color: transparent;
+    margin-bottom: 12px;
+}

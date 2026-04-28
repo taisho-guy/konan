@@ -4,6 +4,7 @@ from scrapper.blog_konan import BlogScraper
 from scrapper.ssh_konan import SSHScraper
 from scrapper.official_news import OfficialScraper
 from scrapper.about_konan import AboutScraper
+from scrapper.reunion_konan import ReunionScraper
 from scrapper.update import update_directories_json
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -24,7 +25,8 @@ def run_pipeline():
         BlogScraper(),    # 軽量: requests
         SSHScraper(),     # 軽量: requests
         AboutScraper(),   # 軽量: requests
-        OfficialScraper() # 重量: Playwright (リソース競合に注意)
+        OfficialScraper(), # 軽量: requests
+        ReunionScraper()  # 軽量: requests
     ]
     
     # スレッドプールで並列実行しつつ、個々の完了とエラーを監視

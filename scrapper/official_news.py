@@ -2,6 +2,7 @@ from .base_handler import BaseHandler
 from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 import os
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 class OfficialScraper(BaseHandler):
     def __init__(self):
@@ -31,7 +32,7 @@ class OfficialScraper(BaseHandler):
         return str(soup)
 
     def process_article(self, item):
-        """requestsを使用して記事詳細を取得・保存する（直列実行）"""
+        """requestsを使用して記事詳細を取得・保存する"""
         try:
             # 重複・更新チェック (BaseHandlerの共通メソッドを活用)
             if not self.should_fetch(item['url'], self.save_dir, item['title']):
@@ -48,7 +49,8 @@ class OfficialScraper(BaseHandler):
                 # HTML文字列として取得し、リンクを補完
                 raw_html = str(content_node)
                 fixed_html = self.resolve_absolute_urls(raw_html, item['url'])
-                self.save_content(self.save_dir, item['title'], item['date'], fixed_html)
+                if self.save_content(self.save_dir, item['title'], item['date'], fixed_html):
+                    self.log(f"  ✅ [News] Updated: {item['title']}")
         except Exception as e:
             self.log(f"  ❌ Error processing {item['title']}: {e}")
 
@@ -77,10 +79,11 @@ class OfficialScraper(BaseHandler):
                         "date": date_el.get_text(strip=True)
                     })
 
-            # 直列処理で安定性を確保
-            for item in links:
-                self.log(f"  📥 [News] Processing: {item['title']}")
-                self.process_article(item)
+            # 並列処理で高速化
+            with ThreadPoolExecutor(max_workers=5) as executor:
+                futures = [executor.submit(self.process_article, item) for item in links]
+                for _ in as_completed(futures):
+                    pass
 
         except Exception as e:
             self.log(f"  ❌ Critical Error: {e}")

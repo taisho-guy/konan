@@ -1,0 +1,492 @@
+/* 物理レイヤー: Color & Theme Variables */
+:root {
+    /* MD3 Dynamic Color Palette - Modern & Trustworthy */
+    --md-sys-color-primary: #300045;
+    --md-sys-color-on-primary: #FFFFFF;
+    --md-sys-color-primary-container: #EADDFF;
+    --md-sys-color-on-primary-container: #21005D;
+    --md-sys-color-secondary: #625B71;
+    --md-sys-color-on-secondary: #FFFFFF;
+    --md-sys-color-surface: #FEF7FF;
+    --md-sys-color-surface-container: #F3EDF7;
+    --md-sys-color-surface-container-high: #ECE6F0;
+    --md-sys-color-surface-container-highest: #E6E0E9;
+    --md-sys-color-on-surface: #1D1B20;
+    --md-sys-color-on-surface-variant: #49454F;
+    --md-sys-color-outline-variant: #CAC4D0;
+    --md-sys-color-outline: #79747E;
+    --md-sys-color-background: #FEF7FF;
+    --md-sys-color-on-background: #1D1B20;
+
+    /* State Layers (for rgba) */
+    --md-sys-color-primary-rgb: 48, 0, 69;
+    /* #300045 */
+    --md-sys-state-hover-state-opacity: 0.08;
+    /* 8% opacity */
+
+    /* Shape Scale */
+    --shape-none: 0;
+    --shape-extra-small: 4px;
+    --shape-small: 8px;
+    --shape-medium: 12px;
+    --shape-large: 16px;
+    --shape-extra-large: 28px;
+    --shape-full: 9999px;
+
+    /* Transition */
+    /* 0.2秒：人間の認識限界に近い、心地よい速度 */
+    --md-sys-motion-duration-fade: 200ms;
+    --md-sys-motion-easing-linear: cubic-bezier(0, 0, 1, 1);
+    /* MD3標準のイージングカーブ。要素の出入りに使用 */
+    --md-sys-motion-standard: cubic-bezier(0.4, 0.0, 0.2, 1);
+    --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0.0, 0, 1.0);
+    --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(0.3, 0.0, 0.8, 0.15);
+    --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+    --transition-duration: 300ms;
+
+    /* Layout */
+    --nav-width-desktop: 280px;
+    --bottom-bar-height: 80px;
+    --header-height-mobile: 64px;
+
+    /* System Setting */
+    color-scheme: light;
+}
+
+/* FOUC (Flash of Unstyled Content) 防止：
+   JSによるテーマ初期化が完了するまで、bodyのトランジションを無効化する。
+   このクラスは<body>に直接記述され、初期化後にJSで削除される。 */
+body.no-transition {
+    transition: none !important;
+}
+
+/* JavaScriptによるテーマ切り替えを可能にする */
+html[data-theme="dark"] {
+    --md-sys-color-primary: #D0BCFF;
+    --md-sys-color-on-primary: #381E72;
+    --md-sys-color-primary-container: #4F378B;
+    --md-sys-color-on-primary-container: #EADDFF;
+    --md-sys-color-secondary-container: #4A4458;
+    --md-sys-color-on-secondary-container: #E8DEF8;
+    --md-sys-color-background: #1C1B1F;
+    --md-sys-color-on-background: #E6E1E5;
+    --md-sys-color-surface: #1C1B1F;
+    --md-sys-color-on-surface: #E6E1E5;
+    --md-sys-color-surface-container-low: #1D1B20;
+    --md-sys-color-surface-container: #211F26;
+    --md-sys-color-surface-container-high: #2B2930;
+    --md-sys-color-surface-container-highest: #36343B;
+    --md-sys-color-on-surface-variant: #CAC4D0;
+    --md-sys-color-outline: #938F99;
+    --md-sys-color-outline-variant: #444746;
+    --md-sys-color-primary-rgb: 208, 188, 255;
+    /* #D0BCFF */
+
+    color-scheme: dark;
+}
+
+/* スクロールバーのMD3化 */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--md-sys-color-surface);
+}
+
+::-webkit-scrollbar-button {
+    display: none;
+    height: 0;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--md-sys-color-outline-variant);
+    border-radius: var(--shape-full);
+}
+
+/* =========================================
+   BASE STYLES
+   ========================================= */
+body {
+    margin: 0;
+    font-family: 'Noto Sans JP', sans-serif;
+    background-color: var(--md-sys-color-background);
+    color: var(--md-sys-color-on-surface);
+    line-height: 1.5;
+    /* 背景色と文字色の変化を滑らかに同期 */
+    transition: background-color var(--md-sys-motion-duration-fade) var(--md-sys-motion-easing-linear), color var(--md-sys-motion-duration-fade) var(--md-sys-motion-easing-linear);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+}
+
+/* アプリ全体のレイアウトコンテナ */
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =========================================
+   SVG MASKING SYSTEM (The Core Magic)
+   画像の色をCSS変数で完全制御するための仕組み
+   ========================================= */
+.icon-mask {
+    display: block;
+    background-color: var(--md-sys-color-primary);
+    /* ここで色が決定される */
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-position: center;
+    mask-position: center;
+}
+
+.drawer-logo-mark {
+    width: 100px;
+    height: 100px;
+    background-color: var(--md-sys-color-primary);
+    -webkit-mask-image: url('badge.svg');
+    mask-image: url('badge.svg');
+}
+
+.hero-name {
+    width: 100%;
+    max-width: 800px;
+    height: 160px;
+    background-color: var(--md-sys-color-primary);
+    -webkit-mask-image: url('name.svg');
+    mask-image: url('name.svg');
+    margin: 0;
+    /* ブラウザのデフォルトマージンをリセット */
+    /* テキストを物理的に隠さず、視覚的にのみ隠す（SEOに最も安全な手法） */
+    text-indent: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+/* アクセシビリティ：視覚的に隠すがスクリーンリーダーには読ませる */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+/* =========================================
+   NAVIGATION DRAWER (Sidebar)
+   ========================================= */
+.nav-drawer {
+    display: flex;
+    flex-direction: column;
+    width: 280px;
+    background-color: var(--md-sys-color-surface-container);
+    height: calc(100vh - 24px);
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 1000;
+    transition: transform var(--transition-duration) var(--md-sys-motion-standard);
+    border: none;
+    border-radius: var(--shape-extra-large);
+    padding: 12px;
+    box-sizing: border-box;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+
+.drawer-header {
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* 中央揃えに変更 */
+    min-height: 80px;
+    /* 少し高さを確保 */
+}
+
+.drawer-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 0 4px;
+}
+
+
+.drawer-content {
+    position: relative;
+    /* インジケーターの基準点 */
+    padding: 12px;
+    display: flex;
+    flex-grow: 1;
+    /* フッターを最下部に押しやる */
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    /* メニューが多い場合はスクロール */
+    scrollbar-width: none;
+    /* ドロワー内のスクロールバーを隠す */
+}
+
+/* スライディング・インジケーター */
+.nav-indicator {
+    position: absolute;
+    top: 0;
+    /* JSでoffsetTopが設定されるため、初期値は0でOK */
+    left: 12px;
+    /* 親(drawer-content)のpaddingに合わせて収める */
+    right: 12px;
+    /* 親(drawer-content)のpaddingに合わせて収める */
+    background-color: var(--md-sys-color-primary-container);
+    border-radius: 28px;
+    transition: transform 0.4s var(--md-sys-motion-easing-emphasized), opacity 0.2s;
+    z-index: 1;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    /* アクティブ項目に影を追加 */
+}
+
+/* Navigation Items (修正：背景色をインジケーターに任せる) */
+.nav-item {
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    /* アイコンとテキストの左右パディング */
+    height: 56px;
+    border-radius: 28px;
+    /* Stadium shape */
+    position: relative;
+    z-index: 2;
+    /* インジケーターより上に表示 */
+    text-decoration: none;
+    color: var(--md-sys-color-on-surface-variant);
+    font-weight: 500;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.nav-item:hover {
+    background-color: rgba(var(--md-sys-color-primary-rgb), var(--md-sys-state-hover-state-opacity));
+}
+
+.nav-item.active {
+    background-color: transparent;
+    /* 背景はインジケーターが担当 */
+    color: var(--md-sys-color-on-primary-container);
+}
+
+.nav-item .material-symbols-outlined {
+    margin-right: 12px;
+    font-size: 24px;
+}
+
+/* =========================================
+   MAIN CONTENT AREA
+   ========================================= */
+.main-content {
+    margin-left: calc(var(--nav-width-desktop) + 24px);
+    /* サイドバーの左余白12px + 隙間12px */
+    flex-grow: 1;
+    padding: 0;
+    /* Home view needs full width */
+    display: flex;
+    flex-direction: column;
+    width: calc(100% - var(--nav-width-desktop) - 24px);
+    min-width: 0;
+    /* Flexアイテムの縮小を許可 */
+    overflow-y: scroll !important;
+    /* 常にスクロールバー領域を確保し、幅の変動（ガタツキ）を防止 */
+    height: 100vh;
+    /* 画面いっぱいに広げる */
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    transition: opacity 0.25s ease-out, transform 0.25s ease-out;
+}
+
+/* For content transitions */
+.main-content.loading {
+    opacity: 0;
+    transform: translateY(16px);
+}
+
+/* --- HOME VIEW (App Info Style) --- */
+.home-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.hero-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 55vh;
+    text-align: center;
+    padding: 40px 20px;
+    width: 100%;
+    max-width: 1200px;
+    /* カードグリッドと幅を合わせる */
+    box-sizing: border-box;
+}
+
+.hero-logo-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 1000px;
+    gap: 12px;
+}
+
+/* Info Cards Grid */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 1200px;
+    padding: 0 24px 60px 24px;
+    box-sizing: border-box;
+}
+
+.info-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+    background-color: var(--md-sys-color-surface-container);
+    border: none;
+    /* 枠線を削除 */
+    border-radius: var(--shape-large);
+    text-decoration: none;
+    color: var(--md-sys-color-on-surface);
+    /* ホバーアウト（マウスが離れた時）のアニメーションを定義 */
+    transition: transform 0.2s var(--md-sys-motion-standard), background-color 0.2s var(--md-sys-motion-standard);
+}
+
+.info-card:hover {
+    background-color: var(--md-sys-color-primary-container);
+    transform: translateY(-4px);
+    /* 少し動きを大きくして分かりやすく */
+}
+
+/* 修正：表示後のホバーアニメーションを高速化 */
+.info-card.visible:hover {
+    transition-duration: 0.2s;
+}
+
+.info-card .card-icon {
+    font-size: 36px;
+    margin-bottom: 16px;
+    color: var(--md-sys-color-primary);
+}
+
+.info-card h3 {
+    margin: 0 0 8px 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface);
+}
+
+.info-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--md-sys-color-on-surface-variant);
+    line-height: 1.5;
+}
+
+/* --- MARKDOWN CONTENT VIEW --- */
+/* =========================================
+   MD3 RICH MARKDOWN SYSTEM
+   ========================================= */
+.markdown-body {
+    padding: 0;
+    /* レイアウト調整は内部のラッパーに任せる */
+    max-width: 100%;
+    margin: 0;
+    color: var(--md-sys-color-on-surface);
+    line-height: 1.7;
+    /* 可読性を高める黄金比に近い行送り */
+    letter-spacing: 0.025em;
+}
+
+/* Typography Hierarchy */
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3 {
+    color: var(--md-sys-color-on-surface);
+    font-weight: 700;
+    line-height: 1.3;
+    margin-top: 48px;
+    margin-bottom: 24px;
+}
+
+.markdown-body h1 {
+    font-size: 2.25rem;
+    letter-spacing: -0.02em;
+}
+
+.markdown-body h2 {
+    font-size: 1.75rem;
+    border-bottom: none;
+    /* 線を廃止 */
+    display: flex;
+    align-items: center;
+}
+
+.markdown-body h2::before {
+    /* MD3的なアクセント */
+    content: "";
+    width: 6px;
+    height: 1.2em;
+    background-color: var(--md-sys-color-primary);
+    margin-right: 16px;
+    border-radius: var(--shape-full);
+}
+
+/* Rich Table Styling (MD3 Data Tables) */
+.markdown-body .table-wrapper {
+    /* JS等でラップすることを推奨 */
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--shape-large);
+    background-color: var(--md-sys-color-surface-container-low);
+    margin: 32px 0;
+    /* スクロールバーのガタつき防止に寄与 */
+    contain: paint;
+}
+
+.markdown-body table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: none;
+    /* テーブルが親を超えて広がらないようにする */
+    table-layout: auto;
+    word-break: break-word;
+}
+
+.markdown-body th {
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    font-weight: 700;
+    padding: 16px 24px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+}
+
+.markdown-body td {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    color: var(--md-sys-color-on-surface-variant);
+    background-color: transparent;
+    transition: background-color 0.2s;
+}

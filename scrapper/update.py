@@ -9,7 +9,7 @@ class IndexBuilder:
         self.output_list = "list.json"
         self.output_search = "search_index.json"
         # カテゴリ定義
-        self.categories = ["about", "news", "blog", "ssh", "ForOthers"]
+        self.categories = ["about", "news", "blog", "ssh", "reunion", "ForOthers"]
 
     def get_sort_key(self, date_str):
         """日付文字列を数値のソートキー(YYYYMMDD)に変換"""

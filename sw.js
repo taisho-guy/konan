@@ -1,9 +1,14 @@
-const CACHE_NAME = 'konan-cache-v20'; // Cache version updated to force refresh
+const CACHE_NAME = 'konan-cache-v3-dod'; // Cache version updated to force refresh
 const ASSETS = [
     './',
     './index.html',
-    './style.css',
-    './script.js',
+    './css/theme_variables.css',
+    './css/base_layout.css',
+    './css/components.css',
+    './js/memory/state_layout.js',
+    './js/events/command_queue.js',
+    './js/systems/execution_core.js',
+    './js/features/legacy_bridge.js',
     './logo.svg',
     './badge.svg',
     './name.svg',
