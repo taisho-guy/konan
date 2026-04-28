@@ -37,10 +37,14 @@ class ReunionScraper(BaseHandler):
             if res.status_code != 200: return
             
             soup = BeautifulSoup(res.content, 'html.parser')
-            # WordPressの標準的な本文エリア、またはメインエリアを狙う
-            content_node = soup.select_one('.entry-content') or soup.select_one('.main-content')
+            # 本文エリアを特定。 .main-content はサイドバーを含むため避ける
+            content_node = soup.select_one('.entry-content') or soup.select_one('.main-area')
             
             if content_node:
+                # 不要なナビゲーション（前の記事・次の記事）やメタ情報を削除
+                for trash in content_node.select('.post-navigation, .navigation, .entry-footer, .sharedaddy, aside'):
+                    trash.decompose()
+
                 raw_html = str(content_node)
                 fixed_html = self.resolve_absolute_urls(raw_html, item['url'])
                 
