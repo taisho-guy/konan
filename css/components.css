@@ -508,3 +508,14 @@ details.accordion-item.closing .accordion-content-inner {
     opacity: 0.12;
     /* Pressed state opacity */
 }
+
+/* theme-toggle-btn のリセットスタイルを CSS に集約 */
+.theme-toggle-btn {
+    border: none;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+}

@@ -7,7 +7,7 @@
 function initTheme() {
     try {
         // プライベートブラウジング等でlocalStorageが使えない場合のエラーを捕捉
-        const savedTheme = localStorage.getItem('theme') ||
+        const savedTheme = (window._cachedTheme = window._cachedTheme || localStorage.getItem('theme')) ||
             (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         applyTheme(savedTheme);
     } catch (e) {
@@ -26,7 +26,8 @@ function applyTheme(theme) {
     UI.html.setAttribute('data-theme', theme);
     try {
         // こちらも同様にエラーを捕捉
-        localStorage.setItem('theme', theme);
+        window._cachedTheme = theme;
+        setTimeout(() => localStorage.setItem('theme', theme), 0); // 非同期IO化
     } catch (e) {
         console.warn('Failed to save theme to localStorage.', e);
     }

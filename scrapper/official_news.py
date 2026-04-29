@@ -1,89 +1,60 @@
-from .base_handler import BaseHandler
+from . import base_handler as bh
 from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-class OfficialScraper(BaseHandler):
-    def __init__(self):
-        super().__init__()
-        self.index_url = "http://www.edu.pref.kagoshima.jp/sh/konan/docs/"
-        self.save_dir = "contents/news"
+def resolve_absolute_urls(html_content, base_url):
+    soup = BeautifulSoup(html_content, 'html.parser')
+    for tag in soup.find_all(['a', 'img', 'link', 'script', 'iframe']):
+        for attr in ['href', 'src']:
+            if tag.has_attr(attr) and not tag[attr].startswith(('http', 'data:', '#', 'mailto:', 'tel:')):
+                tag[attr] = urljoin(base_url, tag[attr])
+    return str(soup)
 
-    def resolve_absolute_urls(self, html_content, base_url):
-        """HTML内の相対パスをすべて絶対URLに変換する"""
-        soup = BeautifulSoup(html_content, 'html.parser')
-        
-        # imgタグのsrc, aタグのhrefを対象にする
-        tags_attrs = {
-            'img': 'src',
-            'a': 'href',
-            'link': 'href',
-            'source': 'src'
-        }
-        
-        for tag, attr in tags_attrs.items():
-            for element in soup.find_all(tag):
-                val = element.get(attr)
-                if val:
-                    # urljoinが /sh/... や ../... を適切に base_url と結合する
-                    element[attr] = urljoin(base_url, val)
-        
-        return str(soup)
+def process_item(session, save_dir, item, base_url):
+    if not bh.should_fetch(session, item['url'], save_dir, item['title']):
+        return False
 
-    def process_article(self, item):
-        """requestsを使用して記事詳細を取得・保存する"""
-        try:
-            # 重複・更新チェック (BaseHandlerの共通メソッドを活用)
-            if not self.should_fetch(item['url'], self.save_dir, item['title']):
-                return
+    try:
+        res = session.get(item['url'], timeout=10)
+        res.encoding = res.apparent_encoding
+        content_html = resolve_absolute_urls(res.text, base_url)
+        return bh.save_content(save_dir, item['title'], item['date'], content_html, is_static=True)
+    except Exception as e:
+        bh.log(f"  ❌ Error processing {item['title']}: {e}")
+        return False
 
-            # requests Sessionを使用
-            res = self.session.get(item['url'], timeout=15)
-            if res.status_code != 200: return
-            
-            soup = BeautifulSoup(res.content, 'html.parser')
-            content_node = soup.select_one("article.contentGpArticleDoc .body")
-            
-            if content_node:
-                # HTML文字列として取得し、リンクを補完
-                raw_html = str(content_node)
-                fixed_html = self.resolve_absolute_urls(raw_html, item['url'])
-                if self.save_content(self.save_dir, item['title'], item['date'], fixed_html):
-                    self.log(f"  ✅ [News] Updated: {item['title']}")
-        except Exception as e:
-            self.log(f"  ❌ Error processing {item['title']}: {e}")
+def run_official_scraper():
+    index_url = "http://www.edu.pref.kagoshima.jp/sh/konan/docs/"
+    save_dir = "contents/news"
+    session = bh.create_session()
 
-    def run(self):
-        self.log(f"🚀 [News] Checking: {self.index_url}")
-        links = []
-        try:
-            res = self.session.get(self.index_url, timeout=15)
-            res.raise_for_status()
-            soup = BeautifulSoup(res.content, 'html.parser')
+    bh.log(f"🚀 [OfficialNews] Scanning: {index_url}")
 
-            # 記事一覧の抽出 (CMSの標準的なセレクタ、および提供されたHTMLの構造に対応)
-            articles = soup.select(".contentGpArticleDocs .docs ul li")
-            if not articles:
-                # フォールバック: 提供されたHTML（トップページ等）の構造
-                articles = soup.select("#recentDocsTab .content ul.tab1 li")
+    try:
+        res = session.get(index_url, timeout=15)
+        res.encoding = res.apparent_encoding
+        soup = BeautifulSoup(res.text, 'html.parser')
 
-            for a in articles:
-                link_el = a.find("a")
-                date_el = a.select_one(".publish_date")
-                if link_el and date_el:
-                    full_url = urljoin(self.index_url, link_el.get('href'))
-                    links.append({
-                        "url": full_url,
-                        "title": link_el.get_text(strip=True),
-                        "date": date_el.get_text(strip=True)
+        items = []
+        for row in soup.select('table tr'):
+            cols = row.select('td')
+            if len(cols) >= 3:
+                a_tag = cols[0].select_one('a')
+                if a_tag:
+                    items.append({
+                        'title': a_tag.text.strip(),
+                        'url': urljoin(index_url, a_tag['href']),
+                        'date': cols[1].text.strip()
                     })
 
-            # 並列処理で高速化
-            with ThreadPoolExecutor(max_workers=5) as executor:
-                futures = [executor.submit(self.process_article, item) for item in links]
-                for _ in as_completed(futures):
-                    pass
+        with ThreadPoolExecutor(max_workers=5) as executor:
+            futures = [executor.submit(process_item, session, save_dir, item, index_url) for item in items]
+            for f in as_completed(futures):
+                pass
+    except Exception as e:
+        bh.log(f"❌ Error in OfficialNews: {e}")
 
-        except Exception as e:
-            self.log(f"  ❌ Critical Error: {e}")
+if __name__ == '__main__':
+    run_official_scraper()

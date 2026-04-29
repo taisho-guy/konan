@@ -11,7 +11,7 @@ function orchestrateElements(container) {
         animationObserver = null;
     }
     if (true) {
-        animationObserver = new IntersectionObserver((entries, obs) => {
+        if (!animationObserver) animationObserver = new IntersectionObserver((entries, obs) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     const target = entry.target;

@@ -1,7 +1,7 @@
 // js/systems/content_loader.js
 // コンテンツ遅延ロード・レンダリングシステム
 
-async function loadContent() {
+async function loadContent() { // Bug 1: asyncキーワードを維持
     // ページ遷移時に animationObserver をリセット（root を再評価するため）
     if (animationObserver) {
         animationObserver.disconnect();
@@ -11,13 +11,15 @@ async function loadContent() {
     UI.mainContent.classList.add('loading');
     // Wait for fade-out animation to complete
     setTimeout(async () => {
+        // Bug 2: ビュー切替前にスクロール位置をリセット
+        UI.mainContent.scrollTo({ top: 0, behavior: 'instant' });
         if (window.innerWidth <= 840) closeDrawer();
 
         const hash = window.location.hash || '#home';
         const [baseHash, subPath] = hash.slice(1).split('/');
 
         // コンテンツ読み込みの待ち時間を待たずに、インジケーターを即座に動かす
-        updateActiveNav('#' + baseHash);
+        updateActiveNav('#' + baseHash); // Bug 1: '#'+baseHashの形式を維持
 
         // コンテンツが切り替わる前にスクロール位置をリセット
 
@@ -168,7 +170,7 @@ async function loadContent() {
 
                             if (sortType === 'date-desc') return tB - tA;
                             if (sortType === 'date-asc') return tA - tB;
-                            if (sortType === 'name-asc') return collator.compare(a.name, b.name);
+                            if (sortType === 'name-asc') return getCollator().compare(a.name, b.name);
                             return 0;
                         });
 
@@ -258,38 +260,24 @@ async function loadContent() {
                     const url = `contents/${encodedPath}`;
 
                     const loadDetailContent = async () => {
-                        try {
-                            const res = await fetch(url);
-                            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                            const mdText = await res.text();
+                        const mdText = await renderMarkdownContent(url, bodyDiv, loadDetailContent);
+                        if (!mdText) return;
 
-                            // --- 【戦略的追加】動的メタデータ注入 ---
-                            const lines = mdText.split('\n');
-                            // タイトル抽出（# で始まる行、なければファイル名）
-                            const headingMatch = lines.find(l => l.match(/^#\s+(.+)/));
-                            const pageTitle = headingMatch ? headingMatch.match(/^#\s+(.+)/)[1] : item.name;
-                            // 説明文抽出（最初の空でない、見出しでない行）
-                            const descLine = lines.find(l => l.trim().length > 0 && !l.startsWith('#')) || '';
-                            const _rawDesc = descLine.replace(/[\[\]#*`]/g, '');
-                            const pageDesc = _rawDesc.length > 120 ? _rawDesc.slice(0, 120) + '...' : _rawDesc;
+                        // --- 【戦略的追加】動的メタデータ注入 ---
+                        const lines = mdText.split('\n');
+                        // タイトル抽出（# で始まる行、なければファイル名）
+                        const headingMatch = lines.find(l => l.match(/^#\s+(.+)/));
+                        const pageTitle = headingMatch ? headingMatch.match(/^#\s+(.+)/)[1] : item.name;
+                        // 説明文抽出（最初の空でない、見出しでない行）
+                        const descLine = lines.find(l => l.trim().length > 0 && !l.startsWith('#')) || '';
+                        const _rawDesc = descLine.replace(/[\[\]#*`]/g, '');
+                        const pageDesc = _rawDesc.length > 120 ? _rawDesc.slice(0, 120) + '...' : _rawDesc;
 
-                            document.title = `${pageTitle} | 鹿児島県立甲南高等学校`;
-                            const metaDesc = document.querySelector('meta[name="description"]');
-                            if (metaDesc) metaDesc.setAttribute('content', pageDesc);
+                        document.title = `${pageTitle} | 鹿児島県立甲南高等学校`;
+                        const metaDesc = document.querySelector('meta[name="description"]');
+                        if (metaDesc) metaDesc.setAttribute('content', pageDesc);
 
-                            // XSS脆弱性対策：markedで生成したHTMLをDOMPurifyでサニタイズ
-                            const mdText = await renderMarkdownContent(url, bodyDiv, loadDetailContent);
-                            if (!mdText) return;
-
-                            orchestrateElements(bodyDiv);
-                        } catch (err) {
-                            console.error(err);
-                            bodyDiv.innerHTML = `<div class="error-state">
-            <span class="material-symbols-outlined">error</span>
-            <p>読み込みに失敗しました。</p>
-        </div>`;
-                            showSnackbar('ページの取得に失敗', '再試行', loadDetailContent);
-                        }
+                        orchestrateElements(bodyDiv);
                     }
                     loadDetailContent();
                 }
@@ -333,8 +321,6 @@ function updateActiveNav(activeHash) {
     }
 
     // Phase2 (fonts.ready 後): フォントロード完了後に offsetTop/offsetHeight を確定する
-    // Material Symbols が未ロードだと nav-item の高さが不正確になり indicator がずれる
-    // fonts.ready が解決済みの場合はマイクロタスクとして即実行されるためページ遷移でも問題ない
     document.fonts.ready.then(() => {
         const top = activeItem.offsetTop;
         const height = activeItem.offsetHeight;
@@ -365,10 +351,7 @@ window.addEventListener('DOMContentLoaded', () => {
     requestAnimationFrame(() => document.body.classList.remove('no-transition'));
 });
 
-/**
-
-window.addEventListener('hashchange', loadContent);
-
+window.addEventListener('hashchange', () => loadContent()); // Bug 1: アロー関数でラップしてHashChangeEventが引数に渡らないようにする
 
 // ナビゲーションの「戻る」ボタンもブラウザ履歴を正しく利用するように修正
 function handleBackAction() {

@@ -20,10 +20,18 @@ const UI = {
     contentContainer: document.getElementById('content-container')
 };
 
-const collator = new Intl.Collator('ja', {
+// 遅延評価(Lazy Allocation)に変更
+let _collator = null;
+
+function getCollator() {
+    return _collator || (_collator = new Intl.Collator('ja', {
+        numeric: true,
+        sensitivity: 'base'
+    }));
+}
+/*
     numeric: true,
-    sensitivity: 'base'
-});
+    */
 
 // --- セクション設定 ---
 const sectionMap = {
