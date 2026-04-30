@@ -468,6 +468,14 @@ async function renderMarkdownContent(url, targetElement, onRetry) {
         const sanitizedHTML = DOMPurify.sanitize(rawHTML);
         const parser = new DOMParser();
         const doc = parser.parseFromString(sanitizedHTML, 'text/html');
+        doc.querySelectorAll('blockquote').forEach(bq => {
+            bq.style.position = 'relative';
+            const icon = document.createElement('span');
+            icon.className = 'material-symbols-outlined';
+            icon.textContent = 'format_quote';
+            icon.style.cssText = 'position: absolute; top: -12px; left: 24px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: var(--shape-small); font-size: 20px;';
+            bq.insertBefore(icon, bq.firstChild);
+        });
         _wrapTablesInDOM(doc.body);
         targetElement.replaceChildren(...Array.from(doc.body.childNodes));
         enableTableSorting(targetElement);
@@ -556,6 +564,7 @@ async function loadContent() { // Bug 1: asyncキーワードを維持
                                     <option value="date-asc">古い順</option>
                                     <option value="name-asc">名前順</option>
                                 </select>
+                                <span class="material-symbols-outlined" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--md-sys-color-on-surface-variant); pointer-events: none; font-size: 24px;">expand_more</span>
                             </div>
                             <div class="select-wrapper">
                                 <span class="material-symbols-outlined select-icon">calendar_month</span>
@@ -563,6 +572,7 @@ async function loadContent() { // Bug 1: asyncキーワードを維持
                                     <option value="all">すべての期間</option>
                                     ${years.map(y => `<option value="${y}">${y}年</option>`).join('')}
                                 </select>
+                                <span class="material-symbols-outlined" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--md-sys-color-on-surface-variant); pointer-events: none; font-size: 24px;">expand_more</span>
                             </div>
                         </div>
                     </div>`;
@@ -819,7 +829,19 @@ if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', {
             scope: './'
-        }).then(reg => console.log('SW registered')).catch(err => console.log('SW registration failed', err));
+        }).then(reg => {
+            console.log('SW registered');
+            // If the SW is updated, automatically refresh the page to show new UI
+            reg.addEventListener('updatefound', () => {
+                const newWorker = reg.installing;
+                newWorker.addEventListener('statechange', () => {
+                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                        console.log('New update available, reloading...');
+                        window.location.reload();
+                    }
+                });
+            });
+        }).catch(err => console.log('SW registration failed', err));
     });
 }
 

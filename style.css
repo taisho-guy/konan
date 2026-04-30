@@ -121,8 +121,8 @@ body {
     max-width: 800px;
     height: 160px;
     background-color: var(--md-sys-color-primary);
-    -webkit-mask-image: url('../name.svg');
-    mask-image: url('../name.svg');
+    -webkit-mask-image: url('logo.svg');
+    mask-image: url('logo.svg');
     margin: 0;
     text-indent: 100%;
     white-space: nowrap;
@@ -156,7 +156,7 @@ body {
     border-radius: var(--shape-extra-large);
     padding: 12px;
     box-sizing: border-box;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+
 }
 
 .drawer-header {
@@ -197,7 +197,7 @@ body {
     transition: transform 0.4s var(--md-sys-motion-easing-emphasized), opacity 0.2s;
     z-index: 1;
     pointer-events: none;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+
 }
 
 .nav-item {
@@ -423,22 +423,7 @@ body {
     font-style: normal;
 }
 
-.markdown-body blockquote::before {
-    content: "format_quote";
-    font-family: 'Material Symbols Outlined';
-    position: absolute;
-    top: -12px;
-    left: 24px;
-    background: var(--md-sys-color-primary);
-    color: var(--md-sys-color-on-primary);
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--shape-small);
-    font-size: 20px;
-}
+
 
 .markdown-body ul,
 .markdown-body ol {
@@ -486,7 +471,7 @@ body {
     height: auto;
     border-radius: var(--shape-large);
     margin: 32px 0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
     display: block;
 }
 
@@ -515,31 +500,13 @@ body {
     padding-right: 32px;
 }
 
-.markdown-body th::after {
-    content: 'unfold_more';
-    font-family: 'Material Symbols Outlined';
-    font-size: 18px;
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    opacity: 0.3;
-    pointer-events: none;
-}
+
 
 .markdown-body th[data-order="asc"]::after,
-.markdown-body th[aria-sort="ascending"]::after {
-    content: 'expand_less';
-    opacity: 1;
-    color: var(--md-sys-color-primary);
-}
+
 
 .markdown-body th[data-order="desc"]::after,
-.markdown-body th[aria-sort="descending"]::after {
-    content: 'expand_more';
-    opacity: 1;
-    color: var(--md-sys-color-primary);
-}
+
 
 .markdown-body tbody {
     transition: opacity 0.2s var(--md-sys-motion-standard);
@@ -572,7 +539,7 @@ body {
     border-radius: var(--shape-large);
     transform: scale(0.9);
     transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+
 }
 
 .md3-lightbox-overlay.active .md3-lightbox-content {
@@ -633,7 +600,7 @@ body {
     display: flex;
     align-items: center;
     gap: 16px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+
     z-index: 3000;
     transition: transform 0.3s var(--md-sys-motion-standard);
     min-width: 320px;
@@ -727,7 +694,7 @@ body.theme-transitioning {
         transform: translateX(calc(-100% - 24px));
         width: calc(100% - 24px);
         max-width: 320px;
-        box-shadow: 8px 0 32px rgba(0, 0, 0, 0.2);
+
     }
 
     .nav-drawer.open {
@@ -1058,7 +1025,7 @@ details[open] .accordion-content-inner {
 .search-input:focus {
     background-color: var(--md-sys-color-surface-container-highest);
     outline: none;
-    box-shadow: 0 0 0 2px var(--md-sys-color-primary);
+
 }
 
 .search-icon {
@@ -1136,20 +1103,10 @@ details[open] .accordion-content-inner {
     outline: none;
     border-color: var(--md-sys-color-primary);
     background-color: var(--md-sys-color-surface-container-highest);
-    box-shadow: 0 0 0 2px var(--md-sys-color-primary);
+
 }
 
-.select-wrapper::after {
-    content: 'expand_more';
-    font-family: 'Material Symbols Outlined';
-    position: absolute;
-    right: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--md-sys-color-on-surface-variant);
-    pointer-events: none;
-    font-size: 24px;
-}
+
 
 .reveal-item {
     opacity: 0;
@@ -1321,18 +1278,23 @@ details.accordion-item.closing .accordion-content-inner {
 
 .drawer-footer {
     display: flex;
-    gap: 4px;
-    padding: 12px 16px;
-    border-top: 1px solid var(--md-sys-color-outline-variant);
-    justify-content: flex-start;
+    justify-content: space-evenly;
     align-items: center;
-    margin-top: auto;
+    margin: auto 12px 12px 12px;
+    /* nav-itemの幅(100% - 24px)と中央揃えに一致させる */
+    height: 56px;
+    /* nav-itemと同じ高さ */
+    border-radius: 28px;
+    /* nav-itemと同じ角丸 */
+    background-color: var(--md-sys-color-surface-container-high);
+    /* 濃淡による立体感 */
     flex-shrink: 0;
+    /* border-topを削除し、純粋なコンテナにする */
 }
 
 .drawer-footer .footer-icon-btn {
-    width: 40px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     border: none;
     background: transparent;
@@ -1343,7 +1305,6 @@ details.accordion-item.closing .accordion-content-inner {
     justify-content: center;
     text-decoration: none;
     transition: background-color 0.2s, color 0.2s;
-    flex-shrink: 0;
 }
 
 .drawer-footer .footer-icon-btn:hover {
@@ -1352,5 +1313,5 @@ details.accordion-item.closing .accordion-content-inner {
 }
 
 .drawer-footer .footer-icon-btn .material-symbols-outlined {
-    font-size: 22px;
+    font-size: 24px;
 }

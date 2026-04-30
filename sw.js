@@ -1,22 +1,13 @@
-const CACHE_NAME = 'konan-cache-v3';
+// sw.js: Markdownと画像ファイルのみをキャッシュする最小構成
 
-// アプリのコアファイル（App Shell）
-const APP_SHELL = [
-    './',
-    './index.html',
-    './style.css',
-    './script.js',
-    './manifest.json'
-];
+const CACHE_NAME = 'konan-content-cache-v4';
 
 self.addEventListener('install', (event) => {
     self.skipWaiting(); // 即座に最新のSWをアクティブ化
-    event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
-    );
 });
 
 self.addEventListener('activate', (event) => {
+    // 古いバージョンのキャッシュを全て破棄
     event.waitUntil(
         caches.keys().then((keys) => Promise.all(
             keys.map((key) => {
@@ -30,32 +21,28 @@ self.addEventListener('fetch', (event) => {
     const req = event.request;
     const url = new URL(req.url);
 
-    // GETリクエスト以外はバイパス
     if (req.method !== 'GET') return;
 
-    // JSON や Markdown などのデータリクエスト: Network First, fallback to Cache
-    if (url.pathname.endsWith('.json') || url.pathname.endsWith('.md')) {
+    // キャッシュ対象: Markdown と 画像ファイル
+    const isCacheable = url.pathname.match(/\.(md|png|jpg|jpeg|svg|gif|webp|avif)$/i);
+
+    if (isCacheable) {
+        // Stale-While-Revalidate (キャッシュを返しつつ、裏で最新版を取得してキャッシュ更新)
         event.respondWith(
-            fetch(req).then((res) => {
-                const clone = res.clone();
-                caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-                return res;
-            }).catch(() => caches.match(req))
+            caches.match(req).then((cachedRes) => {
+                const fetchPromise = fetch(req).then((networkRes) => {
+                    if (networkRes.ok) {
+                        caches.open(CACHE_NAME).then((cache) => cache.put(req, networkRes.clone()));
+                    }
+                    return networkRes;
+                }).catch(() => null);
+
+                return cachedRes || fetchPromise;
+            })
         );
         return;
     }
 
-    // 静的アセット (App Shell, 画像等): Stale-While-Revalidate
-    event.respondWith(
-        caches.match(req).then((cachedRes) => {
-            const fetchPromise = fetch(req).then((networkRes) => {
-                if (networkRes.ok) {
-                    caches.open(CACHE_NAME).then((cache) => cache.put(req, networkRes.clone()));
-                }
-                return networkRes;
-            }).catch(() => null); // オフライン時は何もしない
-
-            return cachedRes || fetchPromise;
-        })
-    );
+    // HTML, CSS, JS, JSON などはキャッシュせず常にネットワークから取得 (Network Only)
+    event.respondWith(fetch(req));
 });
