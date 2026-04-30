@@ -752,22 +752,7 @@ body.theme-transitioning {
         transition-delay: 0.45s;
     }
 
-    .bottom-app-bar {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        height: var(--bottom-bar-height);
-        background-color: rgba(var(--md-sys-color-surface-container), 0.8);
-        backdrop-filter: blur(10px);
-        border: none;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 16px;
-        box-sizing: border-box;
-        z-index: 500;
-    }
+
 
     #snackbar-container {
         bottom: 100px;
@@ -1314,4 +1299,55 @@ details.accordion-item.closing .accordion-content-inner {
 
 .drawer-footer .footer-icon-btn .material-symbols-outlined {
     font-size: 24px;
+}
+
+
+
+@media (max-width: 840px) {
+    .bottom-app-bar {
+        position: fixed;
+        bottom: 24px;
+        /* 画面下部から浮かせる */
+        left: 50%;
+        transform: translateX(-50%);
+        /* 中央配置 */
+        width: auto;
+        height: 64px;
+        background-color: var(--md-sys-color-surface-container-high);
+        /* 濃淡によるElevation */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 12px;
+        border-radius: 32px;
+        /* 完全なカプセル（Pill）形状 */
+        box-sizing: border-box;
+        z-index: 500;
+        /* MD3 elevation: surface-container-high handles the perceived depth */
+    }
+
+    .bottom-app-bar .icon-button {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--md-sys-color-on-surface-variant);
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+    .bottom-app-bar .icon-button:hover,
+    .bottom-app-bar .icon-button:active {
+        background-color: var(--md-sys-color-surface-container-highest);
+        color: var(--md-sys-color-on-surface);
+    }
+
+    .bottom-app-bar .icon-button .material-symbols-outlined {
+        font-size: 24px;
+    }
 }

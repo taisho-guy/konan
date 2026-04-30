@@ -876,6 +876,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const scrollTopBtn = document.getElementById('scroll-top-btn');
     if (scrollTopBtn) {
         scrollTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+            UI.mainContent.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    }
+});
+
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-hash]');
+    if (btn) location.hash = btn.dataset.hash;
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const mobileScrollBtn = document.getElementById('mobile-scroll-top-btn');
+    if (mobileScrollBtn) {
+        mobileScrollBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
             UI.mainContent.scrollTo({
                 top: 0,
                 behavior: 'smooth'
