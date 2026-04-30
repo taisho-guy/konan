@@ -1,5 +1,4 @@
-
-const CACHE_NAME = 'konan-cache-v1';
+const CACHE_NAME = 'konan-cache-v3';
 
 // アプリのコアファイル（App Shell）
 const APP_SHELL = [

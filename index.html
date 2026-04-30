@@ -33,7 +33,7 @@
         <!-- DOMPurify（XSS対策サニタイザー）: marked.jsの出力を無害化するために必須 -->
 <script crossorigin="anonymous" defer="" integrity="sha384-ikETfzsmSTEkyr7smbhW6mdO8o44Zro09Sk1uC9pbG6ZTJA0wK6v37pwx8h+3VRC" src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
         <link rel="icon" href="favicon.svg" type="image/svg+xml">
-                                <!-- SEO: JSON-LD Structured Data (学校情報を検索エンジンに直接伝える最強の手段) -->
+        <!-- SEO: JSON-LD Structured Data (学校情報を検索エンジンに直接伝える最強の手段) -->
 <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -63,8 +63,8 @@
       ]
     }
     </script>
-    <link rel="stylesheet" href="style.css">
-</head>
+        <link rel="stylesheet" href="style.css">
+    </head>
     <body class="no-transition">
         <div class="app-layout">
             <!-- Navigation Drawer (PC: Permanent / Mobile: Modal) -->
@@ -83,10 +83,16 @@
                     <a href="#inquiry" class="nav-item"><span class="material-symbols-outlined">science</span> <span class="label">探究活動</span></a>
                     <a href="#reunion" class="nav-item"><span class="material-symbols-outlined">groups</span> <span class="label">同窓会</span></a>
                     <a href="#ForOthers" class="nav-item"><span class="material-symbols-outlined">more_horiz</span> <span class="label">その他</span></a>
-                    <button class="nav-item theme-toggle-btn" role="button" tabindex="0" aria-label="ダークモードに切り替える" data-light-aria-label="ダークモードに切り替える" data-dark-aria-label="ライトモードに切り替える" data-light-icon="dark_mode" data-dark-icon="light_mode" data-light-label="ダークモード" data-dark-label="ライトモード">
-                        <span class="material-symbols-outlined theme-icon"></span>
-                        <span class="nav-label theme-label"></span>
-                    </button>
+                    <div class="drawer-footer">
+                        <button id="theme-toggle" class="footer-icon-btn theme-toggle-btn" aria-label="ダークモードに切り替える" data-light-aria-label="ダークモードに切り替える" data-dark-aria-label="ライトモードに切り替える" data-light-icon="dark_mode" data-dark-icon="light_mode" data-light-label="ダークモード" data-dark-label="ライトモード">
+                            <span class="material-symbols-outlined theme-icon"></span>
+                        </button>
+                        <button id="scroll-top-btn" class="footer-icon-btn" aria-label="上へ戻る" title="上へ戻る">
+                            <span class="material-symbols-outlined">vertical_align_top</span>
+                        </button>
+                        <a href="aboutus.html" class="footer-icon-btn" aria-label="このサイトについて" title="このサイトについて"><span class="material-symbols-outlined">person</span></a>
+                        <a href="https://codeberg.org/taisho-guy/konan-hs" target="_blank" rel="noopener noreferrer" class="footer-icon-btn" aria-label="リポジトリ" title="リポジトリ"><span class="material-symbols-outlined">code</span></a>
+                    </div>
                 </div>
             </nav>
             <!-- Scrim (Mobile Overlay) -->
@@ -111,11 +117,6 @@
                         <a href="#inquiry" class="info-card"><span class="material-symbols-outlined card-icon">science</span> <h3>探究活動</h3> <p>SSH、課題研究の取り組み</p></a>
                         <a href="#reunion" class="info-card"><span class="material-symbols-outlined card-icon">groups</span> <h3>同窓会</h3> <p>卒業生の活動や120周年事業の情報</p></a>
                         <a href="#ForOthers" class="info-card"><span class="material-symbols-outlined card-icon">more_horiz</span> <h3>その他</h3> <p>サイトについて・Q&A</p></a>
-                        <button class="info-card theme-toggle-btn" role="button" tabindex="0" aria-label="ダークモードに切り替える" data-light-aria-label="ダークモードに切り替える" data-dark-aria-label="ライトモードに切り替える" data-light-icon="dark_mode" data-dark-icon="light_mode" data-light-label="ダークモード" data-dark-label="ライトモード">
-                            <span class="material-symbols-outlined card-icon theme-icon">dark_mode</span>
-                            <h3 class="theme-label">ダークモード</h3>
-                            <p>外観の配色を切り替えます</p>
-                        </button>
                     </div>
                 </div>
                 <!-- 2. MARKDOWN VIEW (その他のページ用) -->
@@ -136,13 +137,6 @@
                 </button>
             </footer>
         </div>
-<script>
-// data-hash ボタンのイベント委譲 (onclick属性代替)
-document.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-hash]');
-    if (btn) location.hash = btn.dataset.hash;
-});
-</script>
-    <script defer src="script.js"></script>
-</body>
+<script defer="" src="script.js"></script>
+    </body>
 </html>
