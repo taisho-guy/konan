@@ -35,14 +35,14 @@ self.addEventListener('fetch', (event) => {
                         caches.open(CACHE_NAME).then((cache) => cache.put(req, networkRes.clone()));
                     }
                     return networkRes;
-                }).catch(() => null);
+                }); // nullを返さずPromiseをそのまま伝搬させる
 
-                return cachedRes || fetchPromise;
+                return cachedRes || fetchPromise.catch(() => caches.match(req));
             })
         );
         return;
     }
 
     // HTML, CSS, JS, JSON などはキャッシュせず常にネットワークから取得 (Network Only)
-    event.respondWith(fetch(req));
+    event.respondWith(fetch(req).catch(() => caches.match(req)));
 });

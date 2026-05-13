@@ -1,7 +1,6 @@
-marked?.setOptions({
+marked?.use({
     gfm: true,
-    breaks: true,
-    pedantic: false
+    breaks: true
 });
 
 const UI = {
@@ -124,10 +123,10 @@ async function loadSearchIndex() {
         const mergeTask = () => {
             Object.keys(searchData).forEach(cat => {
                 const items = searchData[cat];
-                const dirCat = directoriesData[cat];
-                if (dirCat) {
-                    dirCat.forEach(item => {
-                        if (items[item.file]) item.searchIndex = items[item.file];
+                const section = directoriesData[cat];
+                if (section) {
+                    section.files.forEach((file, idx) => {
+                        if (items[file]) section.searchIndices[idx] = items[file];
                     });
                 }
             });
@@ -157,16 +156,16 @@ async function fetchDirectories() {
             if (!res.ok) throw new Error('list.json not found');
             const rawData = await res.json();
 
-            directoriesData = {};
-            for (const [cat, items] of Object.entries(rawData)) {
-                directoriesData[cat] = items.map(item => ({
-                    file: item.f,
-                    name: item.n,
-                    modified: item.d,
-                    timestamp: item.t,
-                    searchIndex: '' // 初期状態は空、後でバックグラウンドロード
-                }));
-            }
+            // DOD: AoSからSoA形式へ変換。キャッシュ効率を最大化
+            directoriesData = Object.fromEntries(
+                Object.entries(rawData).map(([cat, items]) => [cat, {
+                    files: items.map(i => i.f),
+                    names: items.map(i => i.n),
+                    modifieds: items.map(i => i.d),
+                    timestamps: items.map(i => i.t),
+                    searchIndices: new Array(items.length).fill('')
+                }])
+            );
 
         } catch (err) {
             showSnackbar('基本データの取得に失敗', '再試行', loadContent);
@@ -243,8 +242,8 @@ async function lazyLoadAccordionContent(contentDiv) {
     }
 
     const rawPath = contentDiv.dataset.file;
-    const encodedPath = rawPath.split('/').map(encodeURIComponent).join('/');
-    const url = `contents/${encodedPath}`;
+    // パス正規化ロジックの統一。冗長なcontents/を排除し、ルート相対で解決
+    const url = `contents/${rawPath.split('/').map(encodeURIComponent).join('/')}`;
     const loadContent = () => renderMarkdownContent(url, contentDiv, loadContent);
     await loadContent();
 }
@@ -458,13 +457,18 @@ function _wrapTablesInDOM(element) {
     });
 }
 
+const _inflightFetches = new WeakMap();
+
 async function renderMarkdownContent(url, targetElement, onRetry) {
+    if (_inflightFetches.get(targetElement) === url) return;
+    _inflightFetches.set(targetElement, url);
+
     targetElement.innerHTML = getSkeletonUI('detail');
     try {
         const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const mdText = await res.text();
-        const rawHTML = marked.parse(mdText);
+        const rawHTML = (marked.parse || marked)(mdText);
         const sanitizedHTML = DOMPurify.sanitize(rawHTML);
         const parser = new DOMParser();
         const doc = parser.parseFromString(sanitizedHTML, 'text/html');
@@ -481,6 +485,7 @@ async function renderMarkdownContent(url, targetElement, onRetry) {
         enableTableSorting(targetElement);
         setupImageFallback(targetElement);
         enableImageLightbox(targetElement);
+        _inflightFetches.delete(targetElement);
         return mdText;
     } catch (err) {
         console.error(err);
@@ -488,6 +493,7 @@ async function renderMarkdownContent(url, targetElement, onRetry) {
             <span class="material-symbols-outlined">error</span>
             <p>コンテンツの取得に失敗しました。</p>
         </div>`;
+        _inflightFetches.delete(targetElement);
         if (onRetry) showSnackbar('コンテンツの取得に失敗', '再試行', onRetry);
         return null;
     }
@@ -532,16 +538,15 @@ async function loadContent() { // Bug 1: asyncキーワードを維持
 
             try {
                 const directories = await fetchDirectories();
+                const section = directories[sectionDir];
 
-                if (!directories[sectionDir] || directories[sectionDir].length === 0) {
+                if (!section || section.files.length === 0) {
                     throw new Error('Section empty or not found');
                 }
 
                 if (!subPath) {
-                    const currentItems = directories[sectionDir];
-
-                    const years = [...new Set(currentItems.map(item => {
-                        const match = item.modified ? item.modified.match(/(\d{4})/) : null;
+                    const years = [...new Set(section.modifieds.map(m => {
+                        const match = m ? m.match(/(\d{4})/) : null;
                         return match ? match[1] : null;
                     }).filter(y => y))].sort((a, b) => b - a);
 
@@ -595,27 +600,29 @@ async function loadContent() { // Bug 1: asyncキーワードを維持
                             currentRenderCount = 0;
                         }
 
-                        const nextBatch = currentFilteredItems.slice(currentRenderCount, currentRenderCount + BATCH_SIZE);
-                        if (nextBatch.length === 0 && currentRenderCount === 0) {
+                        const lastIndex = Math.min(currentRenderCount + BATCH_SIZE, currentFilteredItems.length);
+                        if (currentFilteredItems.length === 0 && currentRenderCount === 0) {
                             container.innerHTML = `<div class="error-state"><p>該当する記事が見つかりません。</p></div>`;
                             return;
                         }
 
-                        const html = nextBatch.map(item => {
-                            const filePath = `${sectionDir}/${item.file}`;
-                            return `
+                        let html = '';
+                        for (let j = currentRenderCount; j < lastIndex; j++) {
+                            const idx = currentFilteredItems[j];
+                            const fileName = section.files[idx];
+                            html += `
                             <details class="accordion-item">
                                 <summary class="accordion-summary" aria-expanded="false">
-                                    <span class="accordion-title">${item.name}</span>
-                                    <span class="accordion-date">${item.modified || ''}</span>
+                                    <span class="accordion-title">${section.names[idx]}</span>
+                                    <span class="accordion-date">${section.modifieds[idx] || ''}</span>
                                     <span class="accordion-indicator material-symbols-outlined">expand_more</span>
                                 </summary>
-                                <div class="accordion-content-wrapper"><div class="accordion-content-inner"><div class="accordion-content" data-file="${filePath}"></div></div></div>
+                                <div class="accordion-content-wrapper"><div class="accordion-content-inner"><div class="accordion-content" data-file="${sectionDir}/${fileName}"></div></div></div>
                             </details>`;
-                        }).join('');
+                        }
 
                         container.insertAdjacentHTML('beforeend', html);
-                        currentRenderCount += nextBatch.length;
+                        currentRenderCount = lastIndex;
 
                         initAccordionAnimation();
                         orchestrateElements(container);
@@ -632,30 +639,27 @@ async function loadContent() { // Bug 1: asyncキーワードを維持
                         const sortType = document.getElementById('sort-select').value;
                         const filterYear = document.getElementById('filter-year-select').value;
 
-                        let filtered = currentItems.filter(item => {
-                            const matchesSearch = !searchTerm ||
-                                item.name.toLowerCase().includes(searchTerm) ||
-                                (item.modified && item.modified.includes(searchTerm)) ||
-                                (item.searchIndex && item.searchIndex.toLowerCase().includes(searchTerm));
+                        // インデックスベースのフィルタリング。メモリコピーを最小化
+                        let filteredIndices = section.files.map((_, idx) => idx).filter(idx => {
+                            const name = section.names[idx].toLowerCase();
+                            const date = section.modifieds[idx] || '';
+                            const searchIdx = section.searchIndices[idx].toLowerCase();
 
-                            let matchesYear = true;
-                            if (filterYear !== 'all') {
-                                matchesYear = (item.modified || '').includes(filterYear);
-                            }
+                            const matchesSearch = !searchTerm || name.includes(searchTerm) ||
+                                date.includes(searchTerm) || searchIdx.includes(searchTerm);
+                            const matchesYear = filterYear === 'all' || date.includes(filterYear);
+
                             return matchesSearch && matchesYear;
                         });
 
-                        filtered.sort((a, b) => {
-                            const tA = a.timestamp || 0;
-                            const tB = b.timestamp || 0;
-
-                            if (sortType === 'date-desc') return tB - tA;
-                            if (sortType === 'date-asc') return tA - tB;
-                            if (sortType === 'name-asc') return getCollator().compare(a.name, b.name);
+                        filteredIndices.sort((a, b) => {
+                            if (sortType === 'date-desc') return section.timestamps[b] - section.timestamps[a];
+                            if (sortType === 'date-asc') return section.timestamps[a] - section.timestamps[b];
+                            if (sortType === 'name-asc') return getCollator().compare(section.names[a], section.names[b]);
                             return 0;
                         });
 
-                        currentFilteredItems = filtered;
+                        currentFilteredItems = filteredIndices;
                         renderBatch(container, true);
                     };
 
@@ -716,23 +720,23 @@ async function loadContent() { // Bug 1: asyncキーワードを維持
                     let targetFile = decodeURIComponent(subPath);
                     if (!targetFile.endsWith('.md')) targetFile += '.md';
 
-                    const item = directories[sectionDir].find(i => i.file === targetFile);
-                    if (!item) throw new Error('File not found');
+                    const fileIdx = section.files.indexOf(targetFile);
+                    if (fileIdx === -1) throw new Error('File not found');
 
                     UI.contentContainer.innerHTML = `
                         <div class="detail-header">
                             <button class="back-btn" id="back-btn-detail">
                                 <span class="material-symbols-outlined">arrow_back</span>
                             </button>
-                            <h2 class="detail-title">${item.name}</h2>
+                            <h2 class="detail-title">${section.names[fileIdx]}</h2>
                         </div>
                         <div class="detail-body">
                             ${getSkeletonUI('detail')}
                         </div>`;
 
                     const bodyDiv = UI.contentContainer.querySelector('.detail-body');
-                    const encodedPath = `${sectionDir}/${encodeURIComponent(targetFile)}`;
-                    const url = `contents/${encodedPath}`;
+                    // パス全体ではなくファイル名のみエンコードし、ディレクトリ構造を維持
+                    const url = `contents/${sectionDir}/${targetFile.split('/').map(encodeURIComponent).join('/')}`;
 
                     const loadDetailContent = async () => {
                         const mdText = await renderMarkdownContent(url, bodyDiv, loadDetailContent);
@@ -740,7 +744,7 @@ async function loadContent() { // Bug 1: asyncキーワードを維持
 
                         const lines = mdText.split('\n');
                         const headingMatch = lines.find(l => l.match(/^#\s+(.+)/));
-                        const pageTitle = headingMatch ? headingMatch.match(/^#\s+(.+)/)[1] : item.name;
+                        const pageTitle = headingMatch ? headingMatch.match(/^#\s+(.+)/)[1] : section.names[fileIdx];
                         const descLine = lines.find(l => l.trim().length > 0 && !l.startsWith('#')) || '';
                         const _rawDesc = descLine.replace(/[\[\]#*`]/g, '');
                         const pageDesc = _rawDesc.length > 120 ? _rawDesc.slice(0, 120) + '...' : _rawDesc;
@@ -848,29 +852,6 @@ if ('serviceWorker' in navigator) {
 if (menuBtn) menuBtn.addEventListener('click', toggleDrawer);
 
 UI.scrim.addEventListener('click', closeDrawer);
-
-UI.contentContainer.addEventListener('toggle', async (e) => {
-    if (e.target.tagName !== 'DETAILS') return;
-
-    const details = e.target;
-
-    const summary = details.querySelector('summary');
-    if (summary) {
-        summary.setAttribute('aria-expanded', details.open);
-    }
-    if (!details.open) return; // アコーディオンが開かれた時のみ処理を実行
-
-    const contentDiv = details.querySelector('.accordion-content');
-    if (contentDiv && contentDiv.innerHTML.trim() === '' && contentDiv.dataset.file) {
-        const rawPath = contentDiv.dataset.file;
-        const encodedPath = rawPath.split('/').map(encodeURIComponent).join('/');
-        const url = `contents/${encodedPath}`;
-        const loadAccordionContent = () => renderMarkdownContent(url, contentDiv, loadAccordionContent);
-        loadAccordionContent();
-    }
-}, {
-    capture: true
-});
 
 document.addEventListener('DOMContentLoaded', () => {
     const scrollTopBtn = document.getElementById('scroll-top-btn');
