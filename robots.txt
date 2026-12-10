@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# サイトマップの場所を指定
 Sitemap: https://konan.taisho-guy.org/sitemap.xml

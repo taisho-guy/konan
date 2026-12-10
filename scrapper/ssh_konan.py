@@ -1,8 +1,11 @@
-from . import base_handler as bh
-from bs4 import BeautifulSoup
-from urllib.parse import urljoin
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup
+
+from . import base_handler as bh
+
 
 def process_entry(session, save_dir, entry_url, seen_urls):
     if entry_url in seen_urls:
@@ -11,11 +14,11 @@ def process_entry(session, save_dir, entry_url, seen_urls):
 
     try:
         det = session.get(entry_url, timeout=15)
-        d_soup = BeautifulSoup(det.content, 'html.parser')
+        d_soup = BeautifulSoup(det.content, "html.parser")
 
-        title_tag = d_soup.select_one('.entry-header')
-        date_tag = d_soup.select_one('.date-header')
-        content = d_soup.select_one('.entry-content')
+        title_tag = d_soup.select_one(".entry-header")
+        date_tag = d_soup.select_one(".date-header")
+        content = d_soup.select_one(".entry-content")
 
         if not title_tag or not content:
             return False
@@ -27,6 +30,7 @@ def process_entry(session, save_dir, entry_url, seen_urls):
     except Exception as e:
         bh.log(f"    ❌ Error processing {entry_url}: {e}")
         return False
+
 
 def run_ssh_scraper():
     url = "https://konanssh.synapse-blog.jp/konanssh/"
@@ -40,16 +44,22 @@ def run_ssh_scraper():
         while True:
             try:
                 res = session.get(f"{url}?p={page}", timeout=15)
-                if res.status_code != 200: break
+                if res.status_code != 200:
+                    break
 
-                soup = BeautifulSoup(res.content, 'html.parser')
-                entries = soup.select('.entry-header a')
-                if not entries: break
+                soup = BeautifulSoup(res.content, "html.parser")
+                entries = soup.select(".entry-header a")
+                if not entries:
+                    break
 
                 futures = []
                 for entry in entries:
-                    entry_url = urljoin(url, entry['href'])
-                    futures.append(executor.submit(process_entry, session, save_dir, entry_url, seen_urls))
+                    entry_url = urljoin(url, entry["href"])
+                    futures.append(
+                        executor.submit(
+                            process_entry, session, save_dir, entry_url, seen_urls
+                        )
+                    )
 
                 results = [f.result() for f in as_completed(futures)]
 
@@ -63,5 +73,6 @@ def run_ssh_scraper():
                 bh.log(f"  ❌ Error in SSH loop: {e}")
                 break
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     run_ssh_scraper()
