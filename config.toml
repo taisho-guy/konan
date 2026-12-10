@@ -1,0 +1,41 @@
+base_url = "https://konan.taisho-guy.org"
+title = "鹿児島県立甲南高等学校"
+description = "鹿児島県立甲南高等学校の最新情報を1ヶ所に集約したポータルサイト"
+author = "Maoka"
+default_language = "ja"
+theme = "tabi"
+compile_sass = true
+minify_html = true
+generate_feeds = true
+feed_limit = 20
+# 標準ビルドの Zola は ja の検索インデックスを生成できない。
+# `--features indexing-ja` 付きのカスタムビルドでのみ build_search_index = true を指定する。
+build_search_index = false
+
+[slugify]
+paths = "safe"
+
+[extra]
+skin = "lavender"
+theme_switcher = true
+favicon = "favicon.svg"
+show_reading_time = false
+date_formats = [
+    { lang = "ja", long = "y年M月d日", short = "y年M月d日", archive = "M月d日" },
+]
+copyright = "© $CURRENT_YEAR $AUTHOR $SEPARATOR 本サイトは非公式の情報集約サイトです。"
+feed_icon = true
+socials = [
+    { name = "codeberg", url = "https://codeberg.org/taisho-guy/konan-hs", icon = "codeberg" },
+]
+menu = [
+    { name = "新着情報", url = "news" },
+    { name = "ブログ", url = "blog" },
+    { name = "学校紹介", url = "about" },
+    { name = "探究活動", url = "ssh" },
+    { name = "同窓会", url = "reunion" },
+    { name = "その他", url = "others" },
+]
+
+[extra.hcard]
+enable = false

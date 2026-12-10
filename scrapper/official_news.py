@@ -36,7 +36,7 @@ def process_item(session, save_dir, item, base_url):
 
 def run_official_scraper():
     index_url = "http://www.edu.pref.kagoshima.jp/sh/konan/docs/"
-    save_dir = "contents/news"
+    save_dir = "content/news"
     session = bh.create_session()
 
     bh.log(f"🚀 [OfficialNews] Scanning: {index_url}")

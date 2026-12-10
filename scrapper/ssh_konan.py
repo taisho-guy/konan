@@ -34,7 +34,7 @@ def process_entry(session, save_dir, entry_url, seen_urls):
 
 def run_ssh_scraper():
     url = "https://konanssh.synapse-blog.jp/konanssh/"
-    save_dir = "contents/ssh"
+    save_dir = "content/ssh"
     session = bh.create_session()
     seen_urls = set()
 

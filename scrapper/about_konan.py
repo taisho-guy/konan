@@ -10,7 +10,7 @@ from . import base_handler as bh
 
 def run_about_scraper():
     base_url = "https://edunet002.synapse-blog.jp/konan/"
-    save_dir = "contents/about"
+    save_dir = "content/about"
     session = bh.create_session()
 
     print(f"🚀 [About] Sequential update check starting...")

@@ -7,7 +7,6 @@ from scrapper.blog_konan import run_blog_scraper
 from scrapper.official_news import run_official_scraper
 from scrapper.reunion_konan import run_reunion_scraper
 from scrapper.ssh_konan import run_ssh_scraper
-from scrapper.update import update_directories_json
 
 
 def cleanup():
@@ -41,10 +40,6 @@ def run_pipeline():
                 future.result()
             except Exception as e:
                 print(f"  ❌ Scraper {scraper.__name__} failed: {e}")
-
-    # 全てのスクレイピングが完了した後に、静的インデックスを生成（アトミック性確保）
-    print("\n--- 📝 Generating Index ---")
-    update_directories_json()
 
     # 全ての処理が完了した後に実行
     cleanup()

@@ -38,7 +38,7 @@ def process_item(session, save_dir, item, base_url):
 
 def run_reunion_scraper():
     index_url = "https://konan-alumni.org/news/"
-    save_dir = "contents/reunion"
+    save_dir = "content/reunion"
     session = bh.create_session()
 
     bh.log(f"🚀 [Reunion] Scanning: {index_url}")

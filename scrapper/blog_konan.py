@@ -34,7 +34,7 @@ def process_entry(session, save_dir, entry_url, seen_urls):
 
 def run_blog_scraper():
     url = "https://edunet002.synapse-blog.jp/konan/"
-    save_dir = "contents/blog"
+    save_dir = "content/blog"
     session = bh.create_session()
     seen_urls = set()
 
