@@ -1,7 +1,5 @@
 name: Scrape and commit
 on:
-  schedule:
-    - cron: "37 * * * *"
   workflow_dispatch:
 
 permissions:
