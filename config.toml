@@ -21,14 +21,17 @@ truncate_content_length = 1000
 skin = "lavender"
 theme_switcher = true
 favicon = "favicon.svg"
+stylesheets = ["site.css"]
 show_reading_time = false
-date_formats = [
-    { lang = "ja", long = "y年M月d日", short = "y年M月d日", archive = "M月d日" },
-]
+long_date_format = "y/M/d"
+short_date_format = "y/M/d"
+archive_date_format = "M/d"
 copyright = "© $CURRENT_YEAR $AUTHOR $SEPARATOR 本サイトは非公式の情報集約サイトです。"
-feed_icon = true
+feed_icon = false
 socials = [
-    { name = "codeberg", url = "https://codeberg.org/taisho-guy/konan-hs", icon = "codeberg" },
+    { name = "github", url = "https://github.com/taisho-guy/konan", icon = "github" },
+    { name = "x", url = "https://x.com/taisho_guy", icon = "x" },
+    { name = "instagram", url = "https://www.instagram.com/taisho_guy/", icon = "instagram" },
 ]
 menu = [
     { name = "新着情報", url = "news" },

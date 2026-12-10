@@ -1,0 +1,99 @@
+/* 一覧: 説明文が無いため「続きを読む」を省き、行を圧縮する */
+.readmore {
+    display: none;
+}
+
+.bloglist-meta,
+.bloglist-content {
+    align-items: center;
+    padding-block: 1rem;
+}
+
+.bloglist-meta {
+    min-width: 9rem;
+}
+
+.bloglist-meta ul {
+    margin-block: 0;
+}
+
+.bloglist-content div .bloglist-title {
+    font-size: 1.05em;
+}
+
+.bloglist-content div .bloglist-title a {
+    font-weight: 500;
+}
+
+#banner-container-home #home-banner-text #home-banner-header {
+    font-size: 2rem;
+}
+
+/* ナビ: 1行目=タイトル(左)+アイコン(右)、2行目=メニューを幅いっぱいに均等配置 */
+header .nav-navs,
+header .nav-navs > ul {
+    display: contents;
+}
+
+.nav-title {
+    flex: 1;
+    order: 0;
+}
+
+.menu-icons-container {
+    order: 1;
+    margin-left: 0;
+}
+
+.navbar::after {
+    flex-basis: 100%;
+    order: 2;
+    height: 0;
+    content: "";
+}
+
+header .nav-navs > ul > li:not(.menu-icons-container) {
+    flex: 1 1 0;
+    order: 3;
+    text-align: center;
+}
+
+header .nav-navs .nav-links {
+    display: block;
+    padding-block: 0.35rem;
+    line-height: 1.8;
+}
+
+header .navbar {
+    padding-block: 0.6em;
+}
+
+@media (max-width: 1000px) {
+    header .nav-navs {
+        display: contents;
+    }
+}
+
+@media (max-width: 600px) {
+    .navbar {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    header .nav-navs {
+        margin-top: 0;
+    }
+
+    .nav-title {
+        text-align: left;
+    }
+
+    header .nav-navs > ul > li:not(.menu-icons-container) {
+        flex: 1 1 auto;
+    }
+
+    header .nav-navs .nav-links {
+        padding-inline: 0.15rem;
+        font-size: 0.9em;
+    }
+}
