@@ -6,7 +6,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 静的サイトジェネレータ | Zola 0.23.6 |
+| 静的サイトジェネレータ | Zola 0.23.6（`indexing-ja` 付きカスタムビルド） |
 | テーマ | tabi（`themes/tabi`、Git submodule） |
 | 収集 | Python 3.10+ / requests / beautifulsoup4 / markdownify |
 | 公開 | GitHub Pages（`.github/workflows/deploy.yml`） |
@@ -42,4 +42,4 @@ pip install requests beautifulsoup4 markdownify
 
 ## 検索
 
-`build_search_index = false`。標準ビルドの Zola は日本語（`ja`）の検索インデックス生成に非対応。`--features indexing-ja` 付きのカスタムビルドを使用する場合に限り `true` へ変更する。
+`build_search_index = true`。標準ビルドの Zola は日本語（`ja`）の検索インデックスを生成できないため、`deploy.yml` が `--features indexing-ja` 付きの Zola をビルドする（バイナリは `actions/cache` で再利用）。ローカルでの `zola build` / `zola serve` も同じビルドが必要。

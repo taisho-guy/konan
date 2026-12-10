@@ -1,4 +1,4 @@
-base_url = "https://konan.taisho-guy.org"
+base_url = "https://taisho-guy.github.io/konan"
 title = "鹿児島県立甲南高等学校"
 description = "鹿児島県立甲南高等学校の最新情報を1ヶ所に集約したポータルサイト"
 author = "Maoka"
@@ -8,12 +8,14 @@ compile_sass = true
 minify_html = true
 generate_feeds = true
 feed_limit = 20
-# 標準ビルドの Zola は ja の検索インデックスを生成できない。
-# `--features indexing-ja` 付きのカスタムビルドでのみ build_search_index = true を指定する。
-build_search_index = false
+build_search_index = true
 
 [slugify]
 paths = "safe"
+
+[search]
+index_format = "elasticlunr_json"
+truncate_content_length = 1000
 
 [extra]
 skin = "lavender"

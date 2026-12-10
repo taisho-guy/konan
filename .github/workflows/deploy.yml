@@ -14,6 +14,9 @@ concurrency:
   group: "pages"
   cancel-in-progress: true
 
+env:
+  ZOLA_VERSION: v0.23.6
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,10 +26,24 @@ jobs:
         with:
           submodules: true
 
-      - name: Build Zola + upload Pages artifact
-        uses: getzola/github-pages@066755243e69f508fd1a74739fbf1a65f656c790
+      - name: Restore Zola binary
+        id: zola-cache
+        uses: actions/cache@v4
         with:
-          zola_version: v0.23.6
+          path: ~/.cargo/bin/zola
+          key: zola-${{ env.ZOLA_VERSION }}-indexing-ja
+
+      - name: Build Zola (indexing-ja)
+        if: steps.zola-cache.outputs.cache-hit != 'true'
+        run: cargo install --locked --git https://github.com/getzola/zola --tag "$ZOLA_VERSION" --features indexing-ja zola
+
+      - name: Build site
+        run: zola build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
 
   deploy:
     runs-on: ubuntu-latest
