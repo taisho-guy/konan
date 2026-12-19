@@ -1,6 +1,6 @@
-# [鹿児島県立甲南高等学校 非公式情報集約サイト](https://konan.taisho-guy.org)
+# [鹿児島県立甲南高等学校](https://taisho-guy.github.io/konan/)（非公式）
 
-公式ニュース・ブログ・探究活動・同窓会の情報を外部サイトから収集し、Zola + [tabi](https://github.com/welpo/tabi) で静的サイトとして公開する。
+公式ニュース・ブログ・探究活動・同窓会の情報を外部サイトから収集し、Zola + [tabi](https://github.com/welpo/tabi) で静的サイトとして公開します。
 
 ## 技術仕様
 
@@ -38,8 +38,8 @@ pip install requests beautifulsoup4 markdownify
 | ローカル確認 | `zola serve` |
 | ビルド | `zola build` |
 
-収集結果は `content/{section}/*.md` に front matter（`title`, `date`）付きで保存される。
+収集結果は `content/{section}/*.md` に front matter（`title`, `date`）付きで保存されます。
 
 ## 検索
 
-`build_search_index = true`。標準ビルドの Zola は日本語（`ja`）の検索インデックスを生成できないため、`deploy.yml` が `--features indexing-ja` 付きの Zola をビルドする（バイナリは `actions/cache` で再利用）。ローカルでの `zola build` / `zola serve` も同じビルドが必要。
+`build_search_index = true`。標準ビルドの Zola は日本語（`ja`）の検索インデックスを生成できないため、`deploy.yml` が `--features indexing-ja` 付きの Zola をビルドします（バイナリは `actions/cache` で再利用）。ローカルでの `zola build` / `zola serve` も同じビルドが必要です。
